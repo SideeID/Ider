@@ -1,4 +1,5 @@
 import type { Database } from 'bun:sqlite'
+import { authRoutes } from './auth'
 import { timingSafeEqual } from 'node:crypto'
 import { DEFAULT_CENTER } from '@ider/shared'
 import { NoRouteError, RoutingUnavailableError, type RouteFn } from './brouter'
@@ -56,6 +57,7 @@ function guard(deps: AppDeps, handler: Handler, isHealth = false) {
 export function createServer(deps: AppDeps, port = 0) {
   const table: RouteTable = {
     '/api/health': { GET: health },
+    ...authRoutes(deps.now ?? Date.now),
   }
   const routes: Record<string, Partial<Record<Method, ReturnType<typeof guard>>>> = {}
   for (const [path, methods] of Object.entries(table)) {
