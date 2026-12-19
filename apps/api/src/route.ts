@@ -1,5 +1,5 @@
 import {
-  isInJatim, PROFILES,
+  PROFILES, regionOf,
   type Bike, type LngLat, type Preference, type ProfileKey,
   type ReturnRequest, type ReturnResponse, type RouteOption, type RouteRequest, type RouteResponse,
 } from '@ider/shared'
@@ -96,7 +96,7 @@ export async function planReturn({ from, to, bike, profile, outbound }: ReturnRe
   return { option: toOption(r, { id, preference: preferenceOf(bike, profile)!, profile, bike }) }
 }
 
-const OUT_OF_REGION = () => fail('out_of_region', 422, 'Wilayah belum didukung (saat ini hanya Jawa Timur)')
+const OUT_OF_REGION = () => fail('out_of_region', 422, 'Titik awal dan tujuan harus berada di wilayah yang sama dan didukung.')
 const BAD_INPUT = () => fail('invalid_input', 400, 'Titik atau jenis sepeda nggak valid.')
 
 const destinationRoute: Handler = async (req, ctx) => {
@@ -107,7 +107,8 @@ const destinationRoute: Handler = async (req, ctx) => {
     !body || !validateLngLat(body.from) || !validateLngLat(body.to) || !isBike(body.bike)
     || (body.randomize !== undefined && typeof body.randomize !== 'boolean')
   ) return BAD_INPUT()
-  if (!isInJatim(body.from) || !isInJatim(body.to)) return OUT_OF_REGION()
+  const fromRegion = regionOf(body.from)
+  if (!fromRegion || regionOf(body.to) !== fromRegion) return OUT_OF_REGION()
   return json(await planToDestination({ from: body.from, to: body.to, bike: body.bike, randomize: body.randomize }, ctx.deps.route))
 }
 
@@ -121,7 +122,8 @@ const returnRoute: Handler = async (req, ctx) => {
     || !Array.isArray(body.outbound) || body.outbound.length < 2 || body.outbound.length > MAX_OUTBOUND
     || !body.outbound.every(validateLngLat)
   ) return BAD_INPUT()
-  if (!isInJatim(body.from) || !isInJatim(body.to)) return OUT_OF_REGION()
+  const fromRegion = regionOf(body.from)
+  if (!fromRegion || regionOf(body.to) !== fromRegion) return OUT_OF_REGION()
   const { from, to, bike, profile, outbound } = body
   return json(await planReturn({ from, to, bike, profile, outbound }, ctx.deps.route))
 }

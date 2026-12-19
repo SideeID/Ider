@@ -120,6 +120,11 @@ test('endpoint loop sukses memakai profil trail_or_main default', async () => {
   expect([...profiles]).toEqual(['road-main'])
 })
 
+test('endpoint loop menerima titik start di Sulawesi Utara', async () => {
+  const res = await api(circleRoute((r) => r), { start: [124.84, 1.49], distanceKm: 10, bike: 'mtb' })
+  expect(res.status).toBe(200)
+})
+
 test('randomize loop: hindari bearing yang dikecualikan dan id ber-suffix unik', async () => {
   const excluded = [0, 135, 270]
   const res = await generateLoop(

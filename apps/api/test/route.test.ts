@@ -46,11 +46,27 @@ test('alternatif yang gagal dibuang', async () => {
   expect(options.map((o) => o.id)).toEqual(['mtb-short-0'])
 })
 
-test('titik di luar Jatim → 422 out_of_region', async () => {
+test('titik di luar wilayah yang didukung → 422 out_of_region', async () => {
   const post = await setup()
   const res = await post('/api/route', { from: A, to: [115.2, -8.65], bike: 'mtb' })
   expect(res.status).toBe(422)
-  expect(await errorOf(res)).toEqual({ error: 'out_of_region', message: 'Wilayah belum didukung (saat ini hanya Jawa Timur)' })
+  expect(await errorOf(res)).toEqual({
+    error: 'out_of_region',
+    message: 'Titik awal dan tujuan harus berada di wilayah yang sama dan didukung.',
+  })
+})
+
+test('rute antaraprovinsi Sulawesi diterima, tetapi rute antarpulau ditolak', async () => {
+  const post = await setup()
+  const crossProvince = await post('/api/route', {
+    from: [119.5405, -2.0214],
+    to: [124.84, 1.49],
+    bike: 'mtb',
+  })
+  expect(crossProvince.status).toBe(200)
+  const crossIsland = await post('/api/route', { from: A, to: [119.5405, -2.0214], bike: 'mtb' })
+  expect(crossIsland.status).toBe(422)
+  expect((await errorOf(crossIsland)).error).toBe('out_of_region')
 })
 
 test('BRouter NoRoute → 422 no_route dengan pesan ramah', async () => {

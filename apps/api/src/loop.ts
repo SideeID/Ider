@@ -1,5 +1,5 @@
 import {
-  DISTANCE_TOLERANCE, isInJatim, LOOP_KM, PROFILES,
+  DISTANCE_TOLERANCE, isInSupportedRegion, LOOP_KM, PROFILES,
   type Bike, type LoopRequest, type LoopResponse, type RouteStats,
 } from '@ider/shared'
 import { requireUser } from './auth'
@@ -136,7 +136,7 @@ const generate: Handler = async (req, ctx) => {
     || (body.randomize !== undefined && typeof body.randomize !== 'boolean')
     || (body.excludeBearings !== undefined && !isBearingList(body.excludeBearings))
   ) return fail('invalid_input', 400, `Jarak loop ${LOOP_KM.min}–${LOOP_KM.max} km, titik start dan jenis sepeda harus valid.`)
-  if (!isInJatim(body.start)) return fail('out_of_region', 422, 'Wilayah belum didukung (saat ini hanya Jawa Timur)')
+  if (!isInSupportedRegion(body.start)) return fail('out_of_region', 422, 'Titik harus berada di wilayah yang didukung.')
   const { start, distanceKm, bike, preference, randomize, excludeBearings } = body
   return json(await generateLoop({ start, distanceKm, bike, preference, randomize, excludeBearings }, ctx.deps.route))
 }
