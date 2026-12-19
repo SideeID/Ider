@@ -2,8 +2,6 @@ export type LngLat = [lon: number, lat: number]
 export type Bike = 'mtb' | 'road'
 export type Preference = 'short' | 'trail_or_main' | 'easy'
 export type ProfileKey = 'mtb-short' | 'mtb-trail' | 'mtb-easy' | 'road-short' | 'road-main' | 'road-easy'
-/** main = primary/secondary/trunk; small = residential/unclassified/service/living_street;
- *  unpaved = track/path/bridleway/footway atau surface tidak beraspal; other = sisanya (aspal). */
 export type RoadClass = 'main' | 'small' | 'unpaved' | 'other'
 export type RouteKind = 'loop' | 'to_destination'
 export type Role = 'admin' | 'user'
@@ -12,10 +10,10 @@ export interface RouteStats {
   distanceM: number
   ascentM: number
   durationMin: number
-  mainRoadPct: number // 0–100, dibulatkan
+  mainRoadPct: number
   smallRoadPct: number
   unpavedPct: number
-  overlapPct?: number // hanya loop
+  overlapPct?: number
 }
 
 export interface RouteOption {
@@ -23,7 +21,7 @@ export interface RouteOption {
   preference: Preference
   profile: ProfileKey
   coords: LngLat[]
-  /** classes[i] = kelas ruas coords[i] → coords[i+1]; panjang = coords.length - 1 */
+  /** classes[i] = kelas ruas coords[i] → coords[i+1] */
   classes: RoadClass[]
   stats: RouteStats
   outOfTolerance?: boolean
