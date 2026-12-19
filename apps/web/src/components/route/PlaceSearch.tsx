@@ -4,12 +4,12 @@ import { Input } from '@/components/ui/input'
 import { parsePhoton, photonUrl, type Place } from '@/lib/photon'
 import { cn } from '@/lib/utils'
 
-export function PlaceSearch({ onPick }: { onPick: (place: Place) => void }) {
+export function PlaceSearch({ onPick, initialQuery }: { onPick: (place: Place) => void; initialQuery?: string }) {
   const id = useId()
-  const [q, setQ] = useState('')
+  const [q, setQ] = useState(initialQuery ?? '')
   const [results, setResults] = useState<Place[]>([])
   const [active, setActive] = useState(-1)
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(!!initialQuery)
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {

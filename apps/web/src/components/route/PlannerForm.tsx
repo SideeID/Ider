@@ -11,11 +11,20 @@ export interface PlannerState { mode: RouteKind; bike: Bike; distanceKm: number;
 
 const DISTANCES = [10, 20, 30, 50]
 
-export function PlannerForm({ value, onChange, onSubmit, onPickPlace, loading, canSubmit, hint, children }: {
+export interface PlaceSeed { text: string; id: number }
+
+const PREF_LABELS: Record<Preference, (bike: Bike) => string> = {
+  short: () => 'Terpendek',
+  trail_or_main: (bike) => (bike === 'road' ? 'Paling mulus' : 'Jalan kecil'),
+  easy: () => 'Santai',
+}
+
+export function PlannerForm({ value, onChange, onSubmit, onPickPlace, placeSeed, loading, canSubmit, hint, children }: {
   value: PlannerState
   onChange: (v: PlannerState) => void
   onSubmit: () => void
   onPickPlace: (place: Place) => void
+  placeSeed?: PlaceSeed | null
   loading: boolean
   canSubmit: boolean
   hint?: string
@@ -54,8 +63,18 @@ export function PlannerForm({ value, onChange, onSubmit, onPickPlace, loading, c
       )}
       {value.mode === 'to_destination' && (
         <div className="flex flex-col gap-1">
-          <PlaceSearch onPick={onPickPlace} />
+          <PlaceSearch key={placeSeed?.id ?? 0} initialQuery={placeSeed?.text} onPick={onPickPlace} />
           <p className="text-xs text-muted">atau tap peta untuk pilih tujuan</p>
+        </div>
+      )}
+      {value.preference && (
+        <div className="flex items-center gap-2 text-xs">
+          <span className="rounded-full bg-tint-sand px-2.5 py-1 font-medium text-ink">
+            Preferensi: {PREF_LABELS[value.preference](value.bike)}
+          </span>
+          <button type="button" onClick={() => set({ preference: undefined })} className="text-muted underline hover:text-ink">
+            Hapus
+          </button>
         </div>
       )}
       {children}

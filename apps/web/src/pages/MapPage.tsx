@@ -1,4 +1,4 @@
-import type { LngLat, RouteOption, SavedRoute } from '@ider/shared'
+import type { Intent, LngLat, RouteOption, SavedRoute } from '@ider/shared'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { Segmented } from '@/components/ui/segmented'
@@ -8,9 +8,10 @@ import { AppHeader } from '@/components/layout/AppHeader'
 import { Sheet, type SheetSnap } from '@/components/layout/Sheet'
 import { MapView } from '@/components/map/MapView'
 import { useGeolocation } from '@/components/map/useGeolocation'
+import { IntentBox } from '@/components/route/IntentBox'
 import { OptionCards } from '@/components/route/OptionCards'
 import { OptionTable } from '@/components/route/OptionTable'
-import { PlannerForm, type PlannerState } from '@/components/route/PlannerForm'
+import { PlannerForm, type PlaceSeed, type PlannerState } from '@/components/route/PlannerForm'
 import { RideBar } from '@/components/route/RideBar'
 import { SelectedActions } from '@/components/route/SelectedActions'
 import { FormError } from '@/components/ui/field'
@@ -37,6 +38,7 @@ export function MapPage() {
   const [satellite, setSatellite] = useState(false)
   const [snap, setSnap] = useState<SheetSnap>('peek')
   const [planner, setPlanner] = useState<PlannerState>({ mode: 'loop', bike: me?.bikeDefault ?? 'mtb', distanceKm: 20 })
+  const [placeSeed, setPlaceSeed] = useState<PlaceSeed | null>(null)
   const [options, setOptions] = useState<RouteOption[]>([])
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [hoverId, setHoverId] = useState<string | null>(null)
@@ -99,7 +101,24 @@ export function MapPage() {
       setOptions([])
       setSavedName(null)
     }
+    if (v.mode !== planner.mode) setPlaceSeed(null)
     setPlanner(v)
+  }
+
+  const applyIntent = (intent: Intent) => {
+    const mode = intent.destinationQuery ? 'to_destination' : intent.mode
+    const bike = intent.bike ?? planner.bike
+    const preference = intent.avoidClimbs ? 'easy' : intent.preference
+    if (mode !== planner.mode || bike !== planner.bike) {
+      setOptions([])
+      setSavedName(null)
+    }
+    setPlanner({ mode, bike, distanceKm: intent.distanceKm ?? planner.distanceKm, preference })
+    if (intent.destinationQuery) {
+      setDestination(null)
+      setDestinationLabel(null)
+      setPlaceSeed((s) => ({ text: intent.destinationQuery!, id: (s?.id ?? 0) + 1 }))
+    }
   }
 
   const isDest = planner.mode === 'to_destination'
@@ -218,11 +237,13 @@ export function MapPage() {
                 )}
               </section>
             )}
+            <IntentBox onApply={applyIntent} />
             <PlannerForm
               value={planner}
               onChange={changePlanner}
               onSubmit={submit}
               onPickPlace={(p) => { setDestination(p.point); setDestinationLabel(p.label.split(',')[0] ?? p.label); setFocus(p.point) }}
+              placeSeed={placeSeed}
               loading={loading}
               canSubmit={!!start && (!isDest || !!destination)}
               hint={!start ? 'Pilih titik mulai dulu' : isDest && !destination ? 'Pilih tujuan dulu' : undefined}
