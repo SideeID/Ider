@@ -7,6 +7,7 @@ import { NoRouteError, RoutingUnavailableError, type RouteFn } from './brouter'
 import type { AppEnv } from './env'
 import { destination } from './geo'
 import { routeRoutes } from './route'
+import { savedRoutes } from './saved'
 import { fail, json, MAX_BODY_BYTES } from './http'
 import { loopRoutes } from './loop'
 
@@ -64,6 +65,7 @@ export function createServer(deps: AppDeps, port = 0) {
     ...adminRoutes,
     ...routeRoutes,
     ...loopRoutes,
+    ...savedRoutes,
   }
   const routes: Record<string, Partial<Record<Method, ReturnType<typeof guard>>>> = {}
   for (const [path, methods] of Object.entries(table)) {
