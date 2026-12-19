@@ -4,6 +4,7 @@ import { seedAdmin } from './auth'
 import { createBrouterRoute } from './brouter'
 import { openDb } from './db'
 import { readEnv } from './env'
+import { createGeminiIntent } from './gemini'
 import { createServer } from './server'
 
 const env = readEnv()
@@ -14,6 +15,6 @@ const server = createServer({
   db,
   env,
   route: createBrouterRoute(env.brouterUrl),
-  intent: async () => { throw new Error('intent belum tersedia') },
+  intent: createGeminiIntent(env.geminiApiKey, env.geminiModel),
 }, env.port)
 console.log(`ider-api listening on ${server.url}`)

@@ -5,13 +5,12 @@ import { timingSafeEqual } from 'node:crypto'
 import { DEFAULT_CENTER } from '@ider/shared'
 import { NoRouteError, RoutingUnavailableError, type RouteFn } from './brouter'
 import type { AppEnv } from './env'
+import { intentRoutes, type IntentFn } from './gemini'
 import { destination } from './geo'
 import { routeRoutes } from './route'
 import { savedRoutes } from './saved'
 import { fail, json, MAX_BODY_BYTES } from './http'
 import { loopRoutes } from './loop'
-
-export type IntentFn = (text: string) => Promise<unknown>
 
 export interface AppDeps {
   db: Database
@@ -66,6 +65,7 @@ export function createServer(deps: AppDeps, port = 0) {
     ...routeRoutes,
     ...loopRoutes,
     ...savedRoutes,
+    ...intentRoutes,
   }
   const routes: Record<string, Partial<Record<Method, ReturnType<typeof guard>>>> = {}
   for (const [path, methods] of Object.entries(table)) {
