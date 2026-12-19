@@ -4,12 +4,14 @@ import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
 import { Input } from '@/components/ui/input'
 import { Segmented } from '@/components/ui/segmented'
+import { PageShell } from '@/components/layout/PageShell'
 
 export function Playground() {
   const [bike, setBike] = useState<'mtb' | 'road'>('mtb')
   const [easy, setEasy] = useState(false)
   return (
-    <main className="mx-auto flex max-w-md flex-col gap-4 p-6">
+    <PageShell>
+    <div className="mx-auto flex max-w-md flex-col gap-4">
       <h1 className="text-3xl">Ider</h1>
       <Segmented label="Jenis sepeda" value={bike} onChange={setBike}
         options={[{ value: 'mtb', label: 'MTB' }, { value: 'road', label: 'Roadbike' }]} />
@@ -17,6 +19,7 @@ export function Playground() {
       <Input placeholder="Mau gowes ke mana?" />
       <Button><Bike className="size-4" /> Buat rute</Button>
       <Button variant="secondary">Batal</Button>
-    </main>
+    </div>
+    </PageShell>
   )
 }
