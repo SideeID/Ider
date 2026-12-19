@@ -13,6 +13,7 @@ import { BASE_STYLE_URL, CLASS_COLORS, ESRI_KEY, OPTION_COLORS, satelliteSource 
 export interface MapViewProps {
   start: LngLat | null
   destination?: LngLat | null
+  userPos?: LngLat | null
   options?: RouteOption[]
   selectedId?: string | null
   returnOption?: RouteOption | null
@@ -30,8 +31,13 @@ setWorkerUrl(new URL(workerUrl, location.href).href)
 
 const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] }
 
-function markerEl(kind: 'start' | 'dest') {
+function markerEl(kind: 'start' | 'dest' | 'user') {
   const el = document.createElement('div')
+  if (kind === 'user') {
+    el.className = 'size-4 rounded-full border-[3px] border-white bg-[#007bb2] shadow-elevated'
+    el.setAttribute('aria-label', 'Posisi saya')
+    return el
+  }
   el.className = cn(
     'size-6 rounded-full border-[3px] border-white shadow-elevated',
     kind === 'start' ? 'bg-ink' : 'bg-[#c13c3b]',
@@ -59,10 +65,10 @@ function MapButton({ label, onClick, pressed, children }: { label: string; onCli
 }
 
 export function MapView(props: MapViewProps) {
-  const { start, destination, options = [], selectedId, returnOption, colorByClass, satellite, focus, fitPadding } = props
+  const { start, destination, userPos, options = [], selectedId, returnOption, colorByClass, satellite, focus, fitPadding } = props
   const container = useRef<HTMLDivElement>(null)
   const map = useRef<MlMap | null>(null)
-  const markers = useRef<{ start?: Marker; dest?: Marker }>({})
+  const markers = useRef<{ start?: Marker; dest?: Marker; user?: Marker }>({})
   const handlers = useRef(props)
   handlers.current = props
   const [ready, setReady] = useState(false)
@@ -122,7 +128,7 @@ export function MapView(props: MapViewProps) {
   useEffect(() => {
     const m = map.current
     if (!m) return
-    const sync = (key: 'start' | 'dest', p: LngLat | null | undefined) => {
+    const sync = (key: 'start' | 'dest' | 'user', p: LngLat | null | undefined) => {
       if (!p) {
         markers.current[key]?.remove()
         markers.current[key] = undefined
@@ -139,7 +145,8 @@ export function MapView(props: MapViewProps) {
     }
     sync('start', start)
     sync('dest', destination)
-  }, [start, destination])
+    sync('user', userPos)
+  }, [start, destination, userPos])
 
   useEffect(() => {
     if (!ready) return

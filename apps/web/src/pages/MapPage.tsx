@@ -1,5 +1,6 @@
-import type { LngLat, RouteOption } from '@ider/shared'
+import type { LngLat, RouteOption, SavedRoute } from '@ider/shared'
 import { useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import { Segmented } from '@/components/ui/segmented'
 import { formatDuration, formatKm } from '@/lib/format'
 import { reverseOption } from '@/lib/route-geo'
@@ -10,6 +11,8 @@ import { useGeolocation } from '@/components/map/useGeolocation'
 import { OptionCards } from '@/components/route/OptionCards'
 import { OptionTable } from '@/components/route/OptionTable'
 import { PlannerForm, type PlannerState } from '@/components/route/PlannerForm'
+import { RideBar } from '@/components/route/RideBar'
+import { SelectedActions } from '@/components/route/SelectedActions'
 import { FormError } from '@/components/ui/field'
 import { api, ApiError } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
@@ -22,8 +25,11 @@ const fitPadding = () => isDesktop()
 export function MapPage() {
   const { me } = useAuth()
   const geo = useGeolocation()
+  const location = useLocation()
+  const navigate = useNavigate()
   const [start, setStart] = useState<LngLat | null>(null)
   const [destination, setDestination] = useState<LngLat | null>(null)
+  const [destinationLabel, setDestinationLabel] = useState<string | null>(null)
   const [returnMode, setReturnMode] = useState<'same' | 'other'>('same')
   const [returnOption, setReturnOption] = useState<RouteOption | null>(null)
   const [returnError, setReturnError] = useState<string | null>(null)
@@ -34,38 +40,76 @@ export function MapPage() {
   const [options, setOptions] = useState<RouteOption[]>([])
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [hoverId, setHoverId] = useState<string | null>(null)
+  const [savedName, setSavedName] = useState<string | null>(null)
+  const [riding, setRiding] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const userPicked = useRef(false)
+  const savedOpenRef = useRef(false)
+  const ridingRef = useRef(false)
+  savedOpenRef.current = savedName !== null
+  ridingRef.current = riding
 
   useEffect(() => { geo.request() }, [geo.request])
 
   useEffect(() => {
+    geo.watch(riding)
+    return () => geo.watch(false)
+  }, [riding, geo.watch])
+
+  useEffect(() => {
     if (geo.status !== 'ok' || !geo.position) return
-    setFocus(geo.position)
+    if (!savedOpenRef.current || ridingRef.current) setFocus(geo.position)
     if (!userPicked.current) setStart(geo.position)
   }, [geo.status, geo.position])
+
+  useEffect(() => {
+    const saved = (location.state as { saved?: SavedRoute } | null)?.saved
+    if (!saved) return
+    userPicked.current = true
+    setPlanner({ mode: saved.kind, bike: saved.bike, distanceKm: Math.max(1, Math.round(saved.option.stats.distanceM / 1000)) })
+    setStart(saved.option.coords[0] ?? null)
+    setDestination(saved.kind === 'to_destination' ? saved.option.coords.at(-1) ?? null : null)
+    setDestinationLabel(null)
+    setOptions([saved.option])
+    setSelectedId(saved.option.id)
+    setSavedName(saved.name)
+    setReturnOption(null)
+    setRiding(false)
+    setNotice(null)
+    setError(null)
+    setSnap('half')
+    navigate('/', { replace: true, state: null })
+  }, [location.state, navigate])
 
   const pick = (p: LngLat) => {
     userPicked.current = true
     setStart(p)
   }
   const tapMap = (p: LngLat) => {
-    if (planner.mode === 'to_destination' && start) setDestination(p)
-    else pick(p)
+    if (riding) return
+    if (planner.mode === 'to_destination' && start) {
+      setDestination(p)
+      setDestinationLabel(null)
+    } else pick(p)
   }
   const changePlanner = (v: PlannerState) => {
-    if (v.mode !== planner.mode || v.bike !== planner.bike) setOptions([])
+    if (v.mode !== planner.mode || v.bike !== planner.bike) {
+      setOptions([])
+      setSavedName(null)
+    }
     setPlanner(v)
   }
 
   const isDest = planner.mode === 'to_destination'
   const selected = options.find((o) => o.id === selectedId) ?? null
+  const activeReturn = isDest && !savedName ? returnOption : null
+  const defaultName = savedName ?? (isDest ? (destinationLabel ? `Ke ${destinationLabel}` : 'Rute tujuan') : `Loop ${planner.distanceKm} km`)
 
   useEffect(() => {
     setReturnError(null)
-    if (!isDest || !selected || !start || !destination) return setReturnOption(null)
+    if (!isDest || savedName || !selected || !start || !destination) return setReturnOption(null)
     if (returnMode === 'same') return setReturnOption(reverseOption(selected))
     let stale = false
     setReturnOption(null)
@@ -73,11 +117,13 @@ export function MapPage() {
       .then((r) => { if (!stale) setReturnOption(r.option) })
       .catch((e) => { if (!stale) setReturnError(e instanceof ApiError ? e.message : 'Rute pulang gagal dibuat.') })
     return () => { stale = true }
-  }, [isDest, selected, returnMode])
+  }, [isDest, savedName, selected, returnMode])
 
   const showOptions = (opts: RouteOption[], partial = false) => {
     setOptions(opts)
     setSelectedId(opts[0]?.id ?? null)
+    setSavedName(null)
+    setRiding(false)
     setNotice(partial ? `Baru ketemu ${opts.length} opsi. Coba lagi buat variasi lain.` : null)
     setSnap('half')
   }
@@ -107,8 +153,10 @@ export function MapPage() {
       <MapView
         start={start}
         destination={isDest ? destination : null}
+        userPos={riding ? geo.position : null}
         options={options}
-        returnOption={returnMode === 'other' ? returnOption : null}
+        returnOption={returnMode === 'other' ? activeReturn : null}
+        colorByClass={savedName !== null}
         selectedId={hoverId ?? selectedId}
         satellite={satellite}
         focus={focus}
@@ -123,48 +171,67 @@ export function MapPage() {
         onSatelliteChange={setSatellite}
       />
       <AppHeader />
-      {geo.status === 'denied' && (
+      {geo.status === 'denied' && !riding && (
         <p role="status" className="material-chrome fixed inset-x-3 top-[76px] z-30 mx-auto max-w-md rounded-xl border border-white/60 px-4 py-2 text-sm shadow-card sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2">
           Izin lokasi ditolak. Tap peta untuk pilih titik mulai.
         </p>
       )}
-      <Sheet snap={snap} onSnapChange={setSnap}>
-        <div className="flex flex-col gap-4">
-          {options.length > 0 && (
-            <section aria-label="Pilihan rute" className="flex flex-col gap-3">
-              <OptionCards options={options} selectedId={selectedId} onSelect={setSelectedId} />
-              <OptionTable options={options} selectedId={selectedId} onSelect={setSelectedId} onHover={setHoverId} />
-              {notice && <p role="status" className="rounded-lg bg-tint-peach px-3 py-2 text-sm">{notice}</p>}
-              {isDest && selected && (
-                <div className="flex flex-col gap-2">
-                  <Segmented label="Pulang" value={returnMode} onChange={setReturnMode} className="w-full"
-                    options={[{ value: 'same', label: 'Pulang: rute sama' }, { value: 'other', label: 'Pulang: rute lain' }]} />
-                  {returnOption && (
-                    <p className="text-sm">
-                      Total pulang-pergi <b>{formatKm(selected.stats.distanceM + returnOption.stats.distanceM)}</b>
-                      {' · '}{formatDuration(selected.stats.durationMin + returnOption.stats.durationMin)}
-                      {' · '}tanjakan {selected.stats.ascentM + returnOption.stats.ascentM} m
-                    </p>
-                  )}
-                  {returnMode === 'other' && !returnOption && !returnError && <p className="text-sm text-muted">Lagi nyari rute pulang…</p>}
-                  <FormError message={returnError} />
-                </div>
-              )}
-            </section>
-          )}
-          <PlannerForm
-            value={planner}
-            onChange={changePlanner}
-            onSubmit={submit}
-            onPickPlace={(p) => { setDestination(p.point); setFocus(p.point) }}
-            loading={loading}
-            canSubmit={!!start && (!isDest || !!destination)}
-            hint={!start ? 'Pilih titik mulai dulu' : isDest && !destination ? 'Pilih tujuan dulu' : undefined}
-          >
-            <FormError message={error} />
-          </PlannerForm>
-        </div>
-      </Sheet>
+      {riding && selected ? (
+        <RideBar option={selected} onStop={() => setRiding(false)} />
+      ) : (
+        <Sheet snap={snap} onSnapChange={setSnap}>
+          <div className="flex flex-col gap-4">
+            {options.length > 0 && (
+              <section aria-label="Pilihan rute" className="flex flex-col gap-3">
+                {savedName && <p className="text-sm font-semibold">{savedName}</p>}
+                <OptionCards options={options} selectedId={selectedId} onSelect={setSelectedId} />
+                <OptionTable options={options} selectedId={selectedId} onSelect={setSelectedId} onHover={setHoverId} />
+                {notice && <p role="status" className="rounded-lg bg-tint-peach px-3 py-2 text-sm">{notice}</p>}
+                {isDest && !savedName && selected && (
+                  <div className="flex flex-col gap-2">
+                    <Segmented label="Pulang" value={returnMode} onChange={setReturnMode} className="w-full"
+                      options={[{ value: 'same', label: 'Pulang: rute sama' }, { value: 'other', label: 'Pulang: rute lain' }]} />
+                    {activeReturn && (
+                      <p className="text-sm">
+                        Total pulang-pergi <b>{formatKm(selected.stats.distanceM + activeReturn.stats.distanceM)}</b>
+                        {' · '}{formatDuration(selected.stats.durationMin + activeReturn.stats.durationMin)}
+                        {' · '}tanjakan {selected.stats.ascentM + activeReturn.stats.ascentM} m
+                      </p>
+                    )}
+                    {returnMode === 'other' && !activeReturn && !returnError && <p className="text-sm text-muted">Lagi nyari rute pulang…</p>}
+                    <FormError message={returnError} />
+                  </div>
+                )}
+                {selected && (
+                  <SelectedActions
+                    key={selected.id}
+                    option={selected}
+                    returnOption={activeReturn}
+                    kind={planner.mode}
+                    bike={planner.bike}
+                    defaultName={defaultName}
+                    onRide={() => {
+                      setRiding(true)
+                      if (geo.position) setFocus([...geo.position] as LngLat)
+                    }}
+                  />
+                )}
+              </section>
+            )}
+            <PlannerForm
+              value={planner}
+              onChange={changePlanner}
+              onSubmit={submit}
+              onPickPlace={(p) => { setDestination(p.point); setDestinationLabel(p.label.split(',')[0] ?? p.label); setFocus(p.point) }}
+              loading={loading}
+              canSubmit={!!start && (!isDest || !!destination)}
+              hint={!start ? 'Pilih titik mulai dulu' : isDest && !destination ? 'Pilih tujuan dulu' : undefined}
+            >
+              <FormError message={error} />
+            </PlannerForm>
+          </div>
+        </Sheet>
+      )}
     </div>
   )
 }
