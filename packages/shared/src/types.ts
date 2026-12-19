@@ -27,9 +27,16 @@ export interface RouteOption {
   outOfTolerance?: boolean
 }
 
-export interface LoopRequest { start: LngLat; distanceKm: number; bike: Bike; preference?: Preference }
+export interface LoopRequest {
+  start: LngLat
+  distanceKm: number
+  bike: Bike
+  preference?: Preference
+  randomize?: boolean
+  excludeBearings?: number[]
+}
 export interface LoopResponse { options: RouteOption[]; partial: boolean }
-export interface RouteRequest { from: LngLat; to: LngLat; bike: Bike }
+export interface RouteRequest { from: LngLat; to: LngLat; bike: Bike; randomize?: boolean }
 export interface RouteResponse { options: RouteOption[] }
 export interface ReturnRequest { from: LngLat; to: LngLat; bike: Bike; profile: ProfileKey; outbound: LngLat[] }
 export interface ReturnResponse { option: RouteOption }

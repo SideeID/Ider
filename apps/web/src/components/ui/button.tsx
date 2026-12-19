@@ -9,7 +9,7 @@ export const buttonVariants = cva(
       variant: {
         default: 'bg-brand text-ink shadow-sm hover:bg-brand-deep',
         secondary:
-          'bg-[var(--color-paper-alt)] text-[var(--color-ink)] border border-[var(--color-border)] shadow-sm hover:bg-[var(--color-border)]',
+          'bg-card text-ink border border-ink/15 shadow-sm hover:bg-paper-alt hover:border-ink/25',
         ghost: 'text-[var(--color-ink)] hover:bg-[var(--color-paper-alt)]',
         link: 'text-[var(--color-terracotta)] underline-offset-4 hover:underline',
         outline:

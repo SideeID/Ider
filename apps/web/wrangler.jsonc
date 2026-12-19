@@ -8,7 +8,6 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
   },
-  "observability": { "enabled": true }
-  // Isi custom domain saat deploy:
-  // "routes": [{ "pattern": "ider.<domain>", "custom_domain": true }]
+  "observability": { "enabled": true },
+  "routes": [{ "pattern": "ider.side.my.id", "custom_domain": true }]
 }

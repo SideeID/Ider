@@ -2,16 +2,7 @@ import type { RouteOption } from '@ider/shared'
 import { OPTION_COLORS } from '@/components/map/map-style'
 import { formatDuration, formatKm } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { optionLabel } from './OptionCards'
-
-const ROWS: [string, (o: RouteOption) => string][] = [
-  ['Jarak', (o) => formatKm(o.stats.distanceM)],
-  ['Waktu', (o) => formatDuration(o.stats.durationMin)],
-  ['Tanjakan', (o) => `${o.stats.ascentM} m`],
-  ['Tanah/setapak', (o) => `${o.stats.unpavedPct}%`],
-  ['Jalan kecil', (o) => `${o.stats.smallRoadPct}%`],
-  ['Jalan raya', (o) => `${o.stats.mainRoadPct}%`],
-]
+import { optionBadge, optionLabel, SurfaceBar } from './OptionCards'
 
 export function OptionTable({ options, selectedId, onSelect, onHover }: {
   options: RouteOption[]
@@ -19,50 +10,67 @@ export function OptionTable({ options, selectedId, onSelect, onHover }: {
   onSelect: (id: string) => void
   onHover: (id: string | null) => void
 }) {
-  const rows = options.some((o) => o.stats.overlapPct !== undefined)
-    ? [...ROWS, ['Ruas berulang', (o: RouteOption) => `${o.stats.overlapPct ?? 0}%`] as const]
-    : ROWS
-  const col = (id: string) => cn(id === selectedId && 'bg-tint-sand')
   return (
-    <table className="hidden w-full border-separate border-spacing-0 text-sm lg:table" onMouseLeave={() => onHover(null)}>
-      <thead>
-        <tr>
-          <th scope="col" className="sr-only">Statistik</th>
-          {options.map((o, i) => (
-            <th key={o.id} scope="col" className={cn('rounded-t-xl p-1.5', col(o.id))} onMouseEnter={() => onHover(o.id)}>
-              <button
-                type="button"
-                aria-pressed={o.id === selectedId}
-                onClick={() => onSelect(o.id)}
-                onFocus={() => onHover(o.id)}
-                onBlur={() => onHover(null)}
-                className={cn(
-                  'flex w-full items-center justify-center gap-1.5 rounded-lg border border-transparent py-1.5 font-semibold transition',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta',
-                  o.id === selectedId ? 'border-brand-deep bg-card' : 'hover:bg-paper-alt',
-                )}
-              >
-                <span className="size-3 rounded-full" style={{ background: OPTION_COLORS[i] }} aria-hidden />
-                {optionLabel(o, i)}
-                {o.outOfTolerance && <span className="sr-only">(di luar ±10%)</span>}
-              </button>
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(([label, get], r) => (
-          <tr key={label}>
-            <th scope="row" className="py-1.5 pe-2 text-start font-normal text-muted">{label}</th>
-            {options.map((o) => (
-              <td key={o.id} onMouseEnter={() => onHover(o.id)}
-                className={cn('py-1.5 text-center tabular-nums', r === 0 && 'font-geist text-base font-bold', col(o.id), r === rows.length - 1 && 'rounded-b-xl')}>
-                {get(o)}
-              </td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div
+      role="group"
+      aria-label="Perbandingan opsi rute"
+      onMouseLeave={() => onHover(null)}
+      className="flex gap-2.5 overflow-x-auto p-1"
+    >
+      {options.map((o, i) => {
+        const selected = o.id === selectedId
+        const color = OPTION_COLORS[i % OPTION_COLORS.length]
+        return (
+          <button
+            key={o.id}
+            type="button"
+            aria-pressed={selected}
+            aria-label={`${optionLabel(o, i)}, ${formatKm(o.stats.distanceM)}, ${formatDuration(o.stats.durationMin)}, tanjakan ${o.stats.ascentM} m`}
+            onClick={() => onSelect(o.id)}
+            onMouseEnter={() => onHover(o.id)}
+            onFocus={() => onHover(o.id)}
+            onBlur={() => onHover(null)}
+            className={cn(
+              'flex min-w-[260px] flex-1 flex-col gap-2 rounded-xl border bg-card p-3 text-start transition duration-150',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta',
+              selected
+                ? 'border-ink bg-tint-sand/45 ring-2 ring-brand'
+                : 'border-ink/12 hover:border-ink/30 hover:bg-paper-alt',
+            )}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex min-w-0 items-center gap-2">
+                <span
+                  className="flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
+                  style={{ background: color }}
+                >
+                  {optionBadge(i)}
+                </span>
+                <span className="truncate text-sm font-semibold text-ink">{optionLabel(o, i)}</span>
+              </span>
+              {o.outOfTolerance && (
+                <span className="shrink-0 whitespace-nowrap rounded-md bg-tint-peach px-1.5 py-0.5 text-[11px] font-semibold text-ink">
+                  di luar ±10%
+                </span>
+              )}
+            </div>
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-geist text-[24px] font-bold leading-none tracking-tight text-ink tabular-nums whitespace-nowrap">
+                {formatKm(o.stats.distanceM)}
+              </span>
+              <span className="text-xs text-muted tabular-nums whitespace-nowrap">
+                {formatDuration(o.stats.durationMin)} · {o.stats.ascentM} m
+              </span>
+            </div>
+            <SurfaceBar option={o} />
+            {o.stats.overlapPct !== undefined && (
+              <p className="text-[11px] text-muted tabular-nums whitespace-nowrap">
+                Ruas berulang <b className="font-semibold text-ink">{o.stats.overlapPct}%</b>
+              </p>
+            )}
+          </button>
+        )
+      })}
+    </div>
   )
 }

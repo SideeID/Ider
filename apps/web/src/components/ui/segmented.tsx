@@ -22,7 +22,7 @@ export function Segmented<T extends string>({ value, options, onChange, label, c
 
   return (
     <div role="radiogroup" aria-label={label} onKeyDown={onKeyDown}
-      className={cn('inline-flex rounded-full bg-white/50 p-0.5 text-sm font-medium', className)}>
+      className={cn('inline-flex rounded-xl border border-ink/10 bg-paper-deep p-1 text-sm font-medium', className)}>
       {options.map((o, i) => (
         <button
           key={o.value}
@@ -33,9 +33,9 @@ export function Segmented<T extends string>({ value, options, onChange, label, c
           tabIndex={o.value === value ? 0 : -1}
           onClick={() => onChange(o.value)}
           className={cn(
-            'min-h-11 flex-1 rounded-full px-4 transition duration-200',
+            'min-h-11 flex-1 whitespace-nowrap rounded-lg px-3 transition duration-150 lg:min-h-9',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta',
-            o.value === value ? 'bg-card shadow-sm' : 'text-ink/60 hover:text-ink',
+            o.value === value ? 'bg-card text-ink shadow-sm ring-1 ring-ink/10' : 'text-muted hover:text-ink',
           )}
         >
           {o.label}

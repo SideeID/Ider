@@ -104,3 +104,20 @@ test('input koordinat rusak → 400 invalid_input', async () => {
     expect((await post('/api/route/return', body)).status).toBe(400)
   }
 })
+
+test('randomize tujuan memakai via-point offset dan id unik', async () => {
+  let viaCalls = 0
+  const post = await setup(fakeRoute((pts) => {
+    if (pts.length === 3) viaCalls++
+    return pts
+  }))
+  const res = await post('/api/route', { from: A, to: B, bike: 'mtb', randomize: true })
+  expect(res.status).toBe(200)
+  expect(viaCalls).toBe(3)
+  const { options } = (await res.json()) as RouteResponse
+  expect(options.length).toBeGreaterThan(0)
+  for (const o of options) expect(o.id).toContain('-rand-')
+  const bad = await post('/api/route', { from: A, to: B, bike: 'mtb', randomize: 'yes' })
+  expect(bad.status).toBe(400)
+  expect((await errorOf(bad)).error).toBe('invalid_input')
+})

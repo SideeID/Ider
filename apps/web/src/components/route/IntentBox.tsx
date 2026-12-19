@@ -1,5 +1,5 @@
 import { INTENT_MAX_CHARS, type Bike, type Intent, type Preference } from '@ider/shared'
-import { ArrowUp, Sparkles } from 'lucide-react'
+import { ArrowUp, MessageSquareText } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { FormError } from '@/components/ui/field'
@@ -63,12 +63,13 @@ export function IntentBox({ onApply }: { onApply: (intent: Intent) => void }) {
 
   return (
     <section aria-label="Bantu isi rencana dengan AI" className="flex flex-col gap-2">
+      <p className="text-xs font-medium text-muted">Atau ketik rencana singkat</p>
       <form onSubmit={submit} className="flex gap-2">
         <div className="relative flex-1">
-          <Sparkles className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-terracotta" aria-hidden />
+          <MessageSquareText className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
           <Input
             aria-label="Mau gowes kayak gimana?"
-            placeholder="Mau gowes kayak gimana?"
+            placeholder="mis. santai 15 km datar"
             maxLength={INTENT_MAX_CHARS}
             className="pl-9"
             value={text}

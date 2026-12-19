@@ -25,7 +25,32 @@ async function tryRoute(route: RouteFn, points: LngLat[], profile: ProfileKey, i
 
 const coordsOf = (r: BrouterRoute) => r.points.map((x) => x.p)
 
-export async function planToDestination({ from, to, bike }: RouteRequest, route: RouteFn): Promise<RouteResponse> {
+export async function planToDestination(
+  { from, to, bike, randomize = false }: RouteRequest,
+  route: RouteFn,
+  random: () => number = Math.random,
+): Promise<RouteResponse> {
+  if (randomize) {
+    const startSide = random() < 0.5 ? 0 : 1
+    const rot = Math.floor(random() * PREFERENCES.length)
+    const order = PREFERENCES.map((_, i) => PREFERENCES[(rot + i) % PREFERENCES.length]!)
+    const nonce = Math.floor(random() * 1e6).toString(36)
+    const raw = await Promise.all(order.map((pref, i) => {
+      const side = (i + startSide) % 2 === 0 ? 'left' : 'right'
+      const via = offsetMidpoint(from, to, 0.15 + random() * 0.3, side)
+      return tryRoute(route, [from, via, to], PROFILES[bike][pref])
+    }))
+    if (raw.every((r) => r === null)) throw new NoRouteError('semua rute acak gagal')
+    const options: RouteOption[] = []
+    for (const [i, pref] of order.entries()) {
+      const r = raw[i]
+      if (!r || options.some((o) => sharedRatio(coordsOf(r), o.coords) > DEDUPE_SHARED)) continue
+      const profile = PROFILES[bike][pref]
+      options.push(toOption(r, { id: `${profile}-rand-${nonce}-${i}`, preference: pref, profile, bike }))
+    }
+    return { options }
+  }
+
   const first = await Promise.all(PREFERENCES.map((pref) => tryRoute(route, [from, to], PROFILES[bike][pref])))
   if (first.every((r) => r === null)) throw new NoRouteError('semua profil gagal')
 
@@ -78,9 +103,12 @@ const destinationRoute: Handler = async (req, ctx) => {
   const user = requireUser(req, ctx)
   if (user instanceof Response) return user
   const body = await readJson<RouteRequest>(req)
-  if (!body || !validateLngLat(body.from) || !validateLngLat(body.to) || !isBike(body.bike)) return BAD_INPUT()
+  if (
+    !body || !validateLngLat(body.from) || !validateLngLat(body.to) || !isBike(body.bike)
+    || (body.randomize !== undefined && typeof body.randomize !== 'boolean')
+  ) return BAD_INPUT()
   if (!isInJatim(body.from) || !isInJatim(body.to)) return OUT_OF_REGION()
-  return json(await planToDestination({ from: body.from, to: body.to, bike: body.bike }, ctx.deps.route))
+  return json(await planToDestination({ from: body.from, to: body.to, bike: body.bike, randomize: body.randomize }, ctx.deps.route))
 }
 
 const returnRoute: Handler = async (req, ctx) => {

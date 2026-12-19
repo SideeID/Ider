@@ -119,3 +119,40 @@ test('endpoint loop sukses memakai profil trail_or_main default', async () => {
   expect(((await res.json()) as LoopResponse).options[0]!.profile).toBe('road-main')
   expect([...profiles]).toEqual(['road-main'])
 })
+
+test('randomize loop: hindari bearing yang dikecualikan dan id ber-suffix unik', async () => {
+  const excluded = [0, 135, 270]
+  const res = await generateLoop(
+    { start: START, distanceKm: 10, bike: 'mtb', randomize: true, excludeBearings: excluded },
+    circleRoute((r) => r),
+    { random: () => 0.01, timeoutMs: 5000 },
+  )
+  expect(res.options.length).toBeGreaterThan(0)
+  for (const o of res.options) {
+    expect(o.id).toMatch(/^loop-\d+-[a-z0-9]+$/)
+    const b = Number(/^loop-(\d+)/.exec(o.id)![1])
+    for (const e of excluded) {
+      const d = Math.abs(b - e) % 360
+      expect(d > 180 ? 360 - d : d).toBeGreaterThanOrEqual(20)
+    }
+  }
+})
+
+test('randomize loop: fallback bila semua arah sudah dikecualikan', async () => {
+  const all = Array.from({ length: 24 }, (_, i) => i * 15)
+  const res = await generateLoop(
+    { start: START, distanceKm: 10, bike: 'mtb', randomize: true, excludeBearings: all },
+    circleRoute((r) => r),
+    { random: () => 0.2, timeoutMs: 5000 },
+  )
+  expect(res.options.length).toBeGreaterThan(0)
+})
+
+test('excludeBearings atau randomize tidak valid → 400 invalid_input', async () => {
+  for (const extra of [{ randomize: 'yes' }, { excludeBearings: [400] }, { excludeBearings: 'x' }]) {
+    const res = await api(circleRoute((r) => r), { start: START, distanceKm: 10, bike: 'mtb', ...extra })
+    expect(res.status).toBe(400)
+    expect(await errorOf(res)).toBe('invalid_input')
+    s!.stop(); s = undefined
+  }
+})

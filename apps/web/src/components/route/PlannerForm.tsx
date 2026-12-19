@@ -38,23 +38,27 @@ export function PlannerForm({ value, onChange, onSubmit, onPickPlace, placeSeed,
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4">
-      <p className="font-mono-accent text-xs font-semibold uppercase tracking-[0.16em] text-muted">Rencana gowes</p>
-      <Segmented label="Jenis rute" value={value.mode} onChange={(mode) => set({ mode })} className="w-full"
-        options={[{ value: 'loop', label: 'Loop' }, { value: 'to_destination', label: 'Ke tujuan' }]} />
-      <div role="group" aria-label="Jenis sepeda" className="flex gap-2">
-        <Chip pressed={value.bike === 'mtb'} onPressedChange={() => set({ bike: 'mtb' })}>MTB</Chip>
-        <Chip pressed={value.bike === 'road'} onPressedChange={() => set({ bike: 'road' })}>Roadbike</Chip>
+    <form onSubmit={submit} className="flex flex-col gap-3.5">
+      <div className="flex flex-col gap-2.5">
+        <p className="font-mono-accent text-xs font-semibold uppercase tracking-[0.12em] text-muted">Rencana gowes</p>
+        <Segmented label="Jenis rute" value={value.mode} onChange={(mode) => set({ mode })} className="w-full"
+          options={[{ value: 'loop', label: 'Loop' }, { value: 'to_destination', label: 'Ke tujuan' }]} />
+        <div role="group" aria-label="Jenis sepeda" className="grid grid-cols-2 gap-2">
+          <Chip pressed={value.bike === 'mtb'} onPressedChange={() => set({ bike: 'mtb' })} className="w-full">MTB</Chip>
+          <Chip pressed={value.bike === 'road'} onPressedChange={() => set({ bike: 'road' })} className="w-full">Roadbike</Chip>
+        </div>
       </div>
       {value.mode === 'loop' && (
         <div className="flex flex-col gap-2">
-          <label htmlFor="jarak" className="text-sm font-medium">Jarak (km)</label>
-          <div className="flex flex-wrap items-center gap-2">
+          <label htmlFor="jarak" className="text-sm font-medium text-ink">Jarak (km)</label>
+          <div className="grid grid-cols-[repeat(4,1fr)_5rem] gap-1.5">
             {DISTANCES.map((d) => (
-              <Chip key={d} pressed={value.distanceKm === d} onPressedChange={() => set({ distanceKm: d })}>{d}</Chip>
+              <Chip key={d} pressed={value.distanceKm === d} onPressedChange={() => set({ distanceKm: d })} className="px-2 tabular-nums">
+                {d}
+              </Chip>
             ))}
             <Input id="jarak" type="number" inputMode="decimal" min={LOOP_KM.min} max={LOOP_KM.max} step="any" required
-              className="w-24" aria-invalid={!validKm}
+              className="px-2 text-center tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" aria-invalid={!validKm}
               value={Number.isFinite(value.distanceKm) ? value.distanceKm : ''}
               onChange={(e) => set({ distanceKm: e.currentTarget.valueAsNumber })} />
           </div>
@@ -62,26 +66,26 @@ export function PlannerForm({ value, onChange, onSubmit, onPickPlace, placeSeed,
         </div>
       )}
       {value.mode === 'to_destination' && (
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1.5">
           <PlaceSearch key={placeSeed?.id ?? 0} initialQuery={placeSeed?.text} onPick={onPickPlace} />
           <p className="text-xs text-muted">atau tap peta untuk pilih tujuan</p>
         </div>
       )}
       {value.preference && (
-        <div className="flex items-center gap-2 text-xs">
-          <span className="rounded-full bg-tint-sand px-2.5 py-1 font-medium text-ink">
-            Preferensi: {PREF_LABELS[value.preference](value.bike)}
+        <div className="flex items-center justify-between gap-2 rounded-xl bg-tint-sand px-3 py-2 text-xs">
+          <span className="font-medium text-ink">
+            Preferensi: <b>{PREF_LABELS[value.preference](value.bike)}</b>
           </span>
-          <button type="button" onClick={() => set({ preference: undefined })} className="text-muted underline hover:text-ink">
+          <button type="button" onClick={() => set({ preference: undefined })} className="font-medium text-ink underline hover:text-terracotta">
             Hapus
           </button>
         </div>
       )}
       {children}
-      <Button type="submit" size="lg" disabled={loading || !canSubmit || (value.mode === 'loop' && !validKm)}>
+      <Button type="submit" size="lg" className="w-full" disabled={loading || !canSubmit || (value.mode === 'loop' && !validKm)}>
         {loading ? 'Lagi nyari rute…' : 'Buat rute'}
       </Button>
-      {hint && <p className="-mt-2 text-center text-xs text-muted">{hint}</p>}
+      {hint && <p className="-mt-1.5 text-center text-xs text-muted">{hint}</p>}
     </form>
   )
 }
