@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router'
 import { RequireAuth } from './lib/auth'
+import { AdminPage } from './pages/AdminPage'
 import { ChangePasswordPage } from './pages/ChangePasswordPage'
 import { LoginPage } from './pages/LoginPage'
 import { MapPage } from './pages/MapPage'
@@ -20,6 +21,6 @@ export const router = createBrowserRouter([
   { path: ROUTES.changePassword, element: <ChangePasswordPage /> },
   { path: ROUTES.home, element: <RequireAuth><MapPage /></RequireAuth> },
   { path: ROUTES.saved, element: <RequireAuth><SavedPage /></RequireAuth> },
-  { path: ROUTES.admin, element: <RequireAuth admin><Placeholder name="Admin" /></RequireAuth> },
+  { path: ROUTES.admin, element: <RequireAuth admin><AdminPage /></RequireAuth> },
   { path: '*', element: <Placeholder name="Halaman nggak ketemu" /> },
 ])
