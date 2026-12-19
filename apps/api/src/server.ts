@@ -1,4 +1,5 @@
 import type { Database } from 'bun:sqlite'
+import { adminRoutes } from './admin'
 import { authRoutes } from './auth'
 import { timingSafeEqual } from 'node:crypto'
 import { DEFAULT_CENTER } from '@ider/shared'
@@ -58,6 +59,7 @@ export function createServer(deps: AppDeps, port = 0) {
   const table: RouteTable = {
     '/api/health': { GET: health },
     ...authRoutes(deps.now ?? Date.now),
+    ...adminRoutes,
   }
   const routes: Record<string, Partial<Record<Method, ReturnType<typeof guard>>>> = {}
   for (const [path, methods] of Object.entries(table)) {

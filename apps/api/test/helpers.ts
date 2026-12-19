@@ -27,3 +27,18 @@ export function startTestServer(overrides: Partial<AppDeps> = {}) {
     },
   }
 }
+
+type TestServer = ReturnType<typeof startTestServer>
+
+export function addUser(s: TestServer, username: string, role: 'admin' | 'user' = 'user', password = 'default-pass', mustChange = 0): number {
+  return Number(s.db.run(
+    'INSERT INTO users (username, password_hash, role, must_change_password) VALUES (?, ?, ?, ?)',
+    [username, Bun.password.hashSync(password), role, mustChange],
+  ).lastInsertRowid)
+}
+
+export async function loginCookie(s: TestServer, username: string, password = 'default-pass'): Promise<string> {
+  const res = await s.call('/api/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) })
+  if (res.status !== 200) throw new Error(`login ${username} gagal: ${res.status}`)
+  return (res.headers.get('set-cookie') ?? '').split(';')[0]!
+}
