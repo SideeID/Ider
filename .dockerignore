@@ -1,0 +1,12 @@
+**/node_modules
+**/dist
+.git
+.superpowers
+docs
+data
+segments
+infra
+apps/web/*
+!apps/web/package.json
+**/.env
+**/*.sqlite*

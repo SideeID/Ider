@@ -1,0 +1,20 @@
+services:
+  api:
+    image: ghcr.io/sideeid/ider-api:${IDER_TAG}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      BROUTER_URL: http://brouter:17777
+      DB_PATH: /data/ider.sqlite
+    volumes:
+      - ./data:/data
+    ports:
+      - "127.0.0.1:29003:3000"
+    depends_on: [brouter]
+    mem_limit: 192m
+  brouter:
+    image: ghcr.io/sideeid/ider-brouter:${IDER_TAG}
+    restart: unless-stopped
+    volumes:
+      - ./segments:/segments:ro
+    mem_limit: 384m
