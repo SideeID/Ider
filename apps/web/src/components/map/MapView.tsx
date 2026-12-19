@@ -15,6 +15,7 @@ export interface MapViewProps {
   destination?: LngLat | null
   options?: RouteOption[]
   selectedId?: string | null
+  returnOption?: RouteOption | null
   colorByClass?: boolean
   satellite?: boolean
   focus?: LngLat | null
@@ -58,7 +59,7 @@ function MapButton({ label, onClick, pressed, children }: { label: string; onCli
 }
 
 export function MapView(props: MapViewProps) {
-  const { start, destination, options = [], selectedId, colorByClass, satellite, focus, fitPadding } = props
+  const { start, destination, options = [], selectedId, returnOption, colorByClass, satellite, focus, fitPadding } = props
   const container = useRef<HTMLDivElement>(null)
   const map = useRef<MlMap | null>(null)
   const markers = useRef<{ start?: Marker; dest?: Marker }>({})
@@ -82,6 +83,17 @@ export function MapView(props: MapViewProps) {
       }
       m.addSource('routes', { type: 'geojson', data: EMPTY })
       m.addSource('classes', { type: 'geojson', data: EMPTY })
+      m.addSource('return', { type: 'geojson', data: EMPTY })
+      m.addLayer({
+        id: 'return-casing', type: 'line', source: 'return',
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: { 'line-color': '#ffffff', 'line-width': 7 },
+      })
+      m.addLayer({
+        id: 'return-line', type: 'line', source: 'return',
+        layout: { 'line-join': 'round' },
+        paint: { 'line-color': '#3a2f2a', 'line-width': 4, 'line-dasharray': [1.5, 1.5] },
+      })
       m.addLayer({
         id: 'routes-casing', type: 'line', source: 'routes',
         layout: { 'line-join': 'round', 'line-cap': 'round', 'line-sort-key': ['get', 'order'] },
@@ -150,6 +162,13 @@ export function MapView(props: MapViewProps) {
     })
     ;(m.getSource('classes') as GeoJSONSource).setData(colorByClass && selected ? routeToFeatures(selected) : EMPTY)
   }, [ready, options, selectedId, colorByClass])
+
+  useEffect(() => {
+    if (!ready) return
+    ;(map.current!.getSource('return') as GeoJSONSource).setData(returnOption
+      ? { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: returnOption.coords } }] }
+      : EMPTY)
+  }, [ready, returnOption])
 
   useEffect(() => {
     const coords = options.flatMap((o) => o.coords)

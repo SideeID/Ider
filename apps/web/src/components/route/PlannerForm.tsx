@@ -4,15 +4,18 @@ import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
 import { Input } from '@/components/ui/input'
 import { Segmented } from '@/components/ui/segmented'
+import type { Place } from '@/lib/photon'
+import { PlaceSearch } from './PlaceSearch'
 
 export interface PlannerState { mode: RouteKind; bike: Bike; distanceKm: number; preference?: Preference }
 
 const DISTANCES = [10, 20, 30, 50]
 
-export function PlannerForm({ value, onChange, onSubmit, loading, canSubmit, hint, children }: {
+export function PlannerForm({ value, onChange, onSubmit, onPickPlace, loading, canSubmit, hint, children }: {
   value: PlannerState
   onChange: (v: PlannerState) => void
   onSubmit: () => void
+  onPickPlace: (place: Place) => void
   loading: boolean
   canSubmit: boolean
   hint?: string
@@ -47,6 +50,12 @@ export function PlannerForm({ value, onChange, onSubmit, loading, canSubmit, hin
               onChange={(e) => set({ distanceKm: e.currentTarget.valueAsNumber })} />
           </div>
           {!validKm && <p className="text-xs text-[#c13c3b]">Jarak {LOOP_KM.min}–{LOOP_KM.max} km.</p>}
+        </div>
+      )}
+      {value.mode === 'to_destination' && (
+        <div className="flex flex-col gap-1">
+          <PlaceSearch onPick={onPickPlace} />
+          <p className="text-xs text-muted">atau tap peta untuk pilih tujuan</p>
         </div>
       )}
       {children}

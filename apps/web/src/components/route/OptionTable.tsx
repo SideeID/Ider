@@ -2,7 +2,7 @@ import type { RouteOption } from '@ider/shared'
 import { OPTION_COLORS } from '@/components/map/map-style'
 import { formatDuration, formatKm } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { LETTERS } from './OptionCards'
+import { optionLabel } from './OptionCards'
 
 const ROWS: [string, (o: RouteOption) => string][] = [
   ['Jarak', (o) => formatKm(o.stats.distanceM)],
@@ -43,7 +43,7 @@ export function OptionTable({ options, selectedId, onSelect, onHover }: {
                 )}
               >
                 <span className="size-3 rounded-full" style={{ background: OPTION_COLORS[i] }} aria-hidden />
-                Opsi {LETTERS[i]}
+                {optionLabel(o, i)}
                 {o.outOfTolerance && <span className="sr-only">(di luar ±10%)</span>}
               </button>
             </th>

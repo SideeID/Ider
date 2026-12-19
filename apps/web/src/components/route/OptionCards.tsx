@@ -5,6 +5,13 @@ import { cn } from '@/lib/utils'
 
 export const LETTERS = ['A', 'B', 'C']
 
+export function optionLabel(o: RouteOption, i: number): string {
+  if (o.id.startsWith('loop')) return `Opsi ${LETTERS[i]}`
+  if (o.preference === 'short') return 'Terpendek'
+  if (o.preference === 'easy') return 'Santai'
+  return o.profile.startsWith('road') ? 'Paling mulus' : 'Jalan kecil'
+}
+
 function Tile({ label, value, tint }: { label: string; value: string; tint: string }) {
   return (
     <div className={cn('rounded-xl px-2.5 py-1.5', tint)}>
@@ -26,7 +33,7 @@ export function OptionCards({ options, selectedId, onSelect }: {
           key={o.id}
           type="button"
           aria-pressed={o.id === selectedId}
-          aria-label={`Opsi ${LETTERS[i]}, ${formatKm(o.stats.distanceM)}`}
+          aria-label={`${optionLabel(o, i)}, ${formatKm(o.stats.distanceM)}`}
           onClick={() => onSelect(o.id)}
           className={cn(
             'snap-center flex w-[78%] shrink-0 flex-col gap-2 rounded-2xl border border-border bg-card p-3 text-start shadow-sm transition',
@@ -39,6 +46,7 @@ export function OptionCards({ options, selectedId, onSelect }: {
               {LETTERS[i]}
             </span>
             <span className="font-geist text-2xl font-bold tracking-tight">{formatKm(o.stats.distanceM)}</span>
+            {!o.id.startsWith('loop') && <span className="text-sm font-medium text-muted">{optionLabel(o, i)}</span>}
             {o.outOfTolerance && <span className="ms-auto rounded-full bg-tint-peach px-2 py-0.5 text-[11px] font-semibold">di luar ±10%</span>}
           </div>
           <div className="grid grid-cols-2 gap-1.5">

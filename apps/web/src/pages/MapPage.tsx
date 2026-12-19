@@ -1,5 +1,8 @@
 import type { LngLat, RouteOption } from '@ider/shared'
 import { useEffect, useRef, useState } from 'react'
+import { Segmented } from '@/components/ui/segmented'
+import { formatDuration, formatKm } from '@/lib/format'
+import { reverseOption } from '@/lib/route-geo'
 import { AppHeader } from '@/components/layout/AppHeader'
 import { Sheet, type SheetSnap } from '@/components/layout/Sheet'
 import { MapView } from '@/components/map/MapView'
@@ -20,6 +23,10 @@ export function MapPage() {
   const { me } = useAuth()
   const geo = useGeolocation()
   const [start, setStart] = useState<LngLat | null>(null)
+  const [destination, setDestination] = useState<LngLat | null>(null)
+  const [returnMode, setReturnMode] = useState<'same' | 'other'>('same')
+  const [returnOption, setReturnOption] = useState<RouteOption | null>(null)
+  const [returnError, setReturnError] = useState<string | null>(null)
   const [focus, setFocus] = useState<LngLat | null>(null)
   const [satellite, setSatellite] = useState(false)
   const [snap, setSnap] = useState<SheetSnap>('peek')
@@ -44,6 +51,29 @@ export function MapPage() {
     userPicked.current = true
     setStart(p)
   }
+  const tapMap = (p: LngLat) => {
+    if (planner.mode === 'to_destination' && start) setDestination(p)
+    else pick(p)
+  }
+  const changePlanner = (v: PlannerState) => {
+    if (v.mode !== planner.mode || v.bike !== planner.bike) setOptions([])
+    setPlanner(v)
+  }
+
+  const isDest = planner.mode === 'to_destination'
+  const selected = options.find((o) => o.id === selectedId) ?? null
+
+  useEffect(() => {
+    setReturnError(null)
+    if (!isDest || !selected || !start || !destination) return setReturnOption(null)
+    if (returnMode === 'same') return setReturnOption(reverseOption(selected))
+    let stale = false
+    setReturnOption(null)
+    api.routeReturn({ from: destination, to: start, bike: planner.bike, profile: selected.profile, outbound: selected.coords })
+      .then((r) => { if (!stale) setReturnOption(r.option) })
+      .catch((e) => { if (!stale) setReturnError(e instanceof ApiError ? e.message : 'Rute pulang gagal dibuat.') })
+    return () => { stale = true }
+  }, [isDest, selected, returnMode])
 
   const showOptions = (opts: RouteOption[], partial = false) => {
     setOptions(opts)
@@ -58,8 +88,13 @@ export function MapPage() {
     setError(null)
     setNotice(null)
     try {
-      const res = await api.loop({ start, distanceKm: planner.distanceKm, bike: planner.bike, preference: planner.preference })
-      showOptions(res.options, res.partial)
+      if (isDest) {
+        if (!destination) return
+        showOptions((await api.route({ from: start, to: destination, bike: planner.bike })).options)
+      } else {
+        const res = await api.loop({ start, distanceKm: planner.distanceKm, bike: planner.bike, preference: planner.preference })
+        showOptions(res.options, res.partial)
+      }
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Ada yang error. Coba lagi ya.')
     } finally {
@@ -71,12 +106,14 @@ export function MapPage() {
     <div className="fixed inset-0 overflow-hidden">
       <MapView
         start={start}
+        destination={isDest ? destination : null}
         options={options}
+        returnOption={returnMode === 'other' ? returnOption : null}
         selectedId={hoverId ?? selectedId}
         satellite={satellite}
         focus={focus}
         fitPadding={fitPadding()}
-        onMapClick={pick}
+        onMapClick={tapMap}
         onStartDrag={pick}
         onLocate={() => {
           userPicked.current = false
@@ -98,15 +135,31 @@ export function MapPage() {
               <OptionCards options={options} selectedId={selectedId} onSelect={setSelectedId} />
               <OptionTable options={options} selectedId={selectedId} onSelect={setSelectedId} onHover={setHoverId} />
               {notice && <p role="status" className="rounded-lg bg-tint-peach px-3 py-2 text-sm">{notice}</p>}
+              {isDest && selected && (
+                <div className="flex flex-col gap-2">
+                  <Segmented label="Pulang" value={returnMode} onChange={setReturnMode} className="w-full"
+                    options={[{ value: 'same', label: 'Pulang: rute sama' }, { value: 'other', label: 'Pulang: rute lain' }]} />
+                  {returnOption && (
+                    <p className="text-sm">
+                      Total pulang-pergi <b>{formatKm(selected.stats.distanceM + returnOption.stats.distanceM)}</b>
+                      {' · '}{formatDuration(selected.stats.durationMin + returnOption.stats.durationMin)}
+                      {' · '}tanjakan {selected.stats.ascentM + returnOption.stats.ascentM} m
+                    </p>
+                  )}
+                  {returnMode === 'other' && !returnOption && !returnError && <p className="text-sm text-muted">Lagi nyari rute pulang…</p>}
+                  <FormError message={returnError} />
+                </div>
+              )}
             </section>
           )}
           <PlannerForm
             value={planner}
-            onChange={setPlanner}
+            onChange={changePlanner}
             onSubmit={submit}
+            onPickPlace={(p) => { setDestination(p.point); setFocus(p.point) }}
             loading={loading}
-            canSubmit={!!start}
-            hint={start ? undefined : 'Pilih titik mulai dulu'}
+            canSubmit={!!start && (!isDest || !!destination)}
+            hint={!start ? 'Pilih titik mulai dulu' : isDest && !destination ? 'Pilih tujuan dulu' : undefined}
           >
             <FormError message={error} />
           </PlannerForm>

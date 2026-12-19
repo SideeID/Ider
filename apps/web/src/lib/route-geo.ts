@@ -23,3 +23,7 @@ export function boundsOf(coords: LngLat[]): [LngLat, LngLat] {
   }
   return [[w, s], [e, n]]
 }
+
+export function reverseOption(o: RouteOption): RouteOption {
+  return { ...o, coords: [...o.coords].reverse(), classes: [...o.classes].reverse() }
+}
