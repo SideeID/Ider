@@ -1,0 +1,12 @@
+{
+  "name": "ider-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/main.ts",
+    "start": "bun src/main.ts"
+  },
+  "dependencies": {
+    "@ider/shared": "workspace:*"
+  }
+}
