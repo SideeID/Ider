@@ -69,5 +69,5 @@ export interface DisableRequest { disabled: boolean }
 export type ErrorCode =
   | 'unauthorized' | 'forbidden' | 'must_change_password' | 'invalid_input' | 'out_of_region'
   | 'rate_limited' | 'quota_exceeded' | 'no_route' | 'routing_unavailable' | 'not_found'
-  | 'conflict' | 'ai_unavailable' | 'ai_unclear'
+  | 'conflict' | 'ai_unavailable' | 'ai_unclear' | 'internal'
 export interface ApiErrorBody { error: ErrorCode; message: string }
