@@ -6,6 +6,7 @@ import { DEFAULT_CENTER } from '@ider/shared'
 import { NoRouteError, RoutingUnavailableError, type RouteFn } from './brouter'
 import type { AppEnv } from './env'
 import { destination } from './geo'
+import { routeRoutes } from './route'
 import { fail, json, MAX_BODY_BYTES } from './http'
 
 export type IntentFn = (text: string) => Promise<unknown>
@@ -60,6 +61,7 @@ export function createServer(deps: AppDeps, port = 0) {
     '/api/health': { GET: health },
     ...authRoutes(deps.now ?? Date.now),
     ...adminRoutes,
+    ...routeRoutes,
   }
   const routes: Record<string, Partial<Record<Method, ReturnType<typeof guard>>>> = {}
   for (const [path, methods] of Object.entries(table)) {

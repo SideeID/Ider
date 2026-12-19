@@ -4,3 +4,6 @@ export const SESSION_TTL_MS = 30 * 24 * 3600_000
 export const SESSION_COOKIE = 'ider_session'
 export const LOGIN_MAX_FAILS = 10
 export const LOGIN_WINDOW_MS = 15 * 60_000
+export const DEDUPE_SHARED = 0.8
+export const RETURN_MAX_SHARED = 0.3
+export const RETURN_OFFSET_FRACTION = 0.25
