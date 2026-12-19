@@ -1,4 +1,4 @@
-# Ider: roadbike santai: hindari tanjakan & jalan ramai (dari fastbike.brf BRouter 1.7.10; tidak beraspal diblokir)
+# Ider: roadbike santai: hindari tanjakan & jalan ramai. Dari fastbike.brf BRouter 1.7.10; bobot jalan di w_*.
 #
 # A fastbike could be a racing bike or a speed pedelec.
 # But also at night or in rainy weather you might want
@@ -29,6 +29,11 @@ assign w_secondary      = 1.1
 assign w_tertiary       = 1
 assign w_small          = 1.1
 assign w_small_untagged = 1.3
+assign w_small_unpaved  = 10000
+assign w_offroad_paved  = 2
+assign w_track          = 10000
+assign w_track_rough    = 10000
+assign w_path           = 10000
 
 
 assign use_proposed_cycleroutes = false  # %use_proposed_cycleroutes% | Set to true to consider proposed and regular cycleroutes as equals | boolean
@@ -259,12 +264,12 @@ assign costfactor
   switch or highway=tertiary highway=tertiary_link    w_tertiary
   switch    highway=steps                             10000
   switch    route=ferry                               switch allow_ferries 5.67 10000
-  switch    highway=cycleway                          switch isunpaved 10000 1.3
+  switch    highway=cycleway                          switch isunpaved w_small_unpaved 1.0
   switch    highway=pedestrian                        switch hascycleway 1.3 5
   switch or highway=unclassified or highway=service isresidentialorliving
-    switch isunpaved 10000 switch ispaved w_small w_small_untagged
+    switch isunpaved w_small_unpaved switch ispaved w_small w_small_untagged
   switch or highway=track or highway=road or highway=path or highway=footway highway=bridleway
-    switch ispaved 2.0 10000
+    switch ispaved w_offroad_paved switch tracktype=grade4|grade5 w_track_rough switch highway=track w_track w_path
   10.0
 
 # way priorities used for voice hint generation

@@ -1,0 +1,2 @@
+export const BROUTER_CONCURRENCY = 2
+export const BROUTER_TIMEOUT_MS = 15_000
