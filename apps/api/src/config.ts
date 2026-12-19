@@ -1,0 +1,15 @@
+export const BROUTER_CONCURRENCY = 2
+export const BROUTER_TIMEOUT_MS = 15_000
+export const SESSION_TTL_MS = 30 * 24 * 3600_000
+export const SESSION_COOKIE = 'ider_session'
+export const LOGIN_MAX_FAILS = 10
+export const LOGIN_WINDOW_MS = 15 * 60_000
+export const DEDUPE_SHARED = 0.8
+export const RETURN_MAX_SHARED = 0.3
+export const RETURN_OFFSET_FRACTION = 0.25
+export const TORTUOSITY = 1.3 // kenop kalibrasi §8.1 — setel dari uji lapangan
+export const LOOP_BEARINGS = [0, 45, 90, 135, 180, 225, 270, 315]
+export const LOOP_MAX_ITER = 3
+export const LOOP_TIMEOUT_MS = 30_000
+export const MAX_SHARED_BETWEEN_OPTIONS = 0.5
+export const SCORE_WEIGHTS = { distance: 3, overlap: 2, mainRoad: 1, unpaved: 1, ascent: 0.5 }

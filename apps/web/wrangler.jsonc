@@ -1,0 +1,13 @@
+{
+  "name": "ider",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-19",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": true },
+  "routes": [{ "pattern": "ider.side.my.id", "custom_domain": true }]
+}
