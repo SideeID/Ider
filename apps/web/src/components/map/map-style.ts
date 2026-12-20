@@ -4,7 +4,13 @@ import type { RasterSourceSpecification } from 'maplibre-gl'
 export const BASE_STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty'
 
 // Literal process.env.PUBLIC_* diganti saat bundling; guard supaya tidak ReferenceError bila tidak di-set.
-export const ESRI_KEY: string | undefined = typeof process !== 'undefined' ? process.env.PUBLIC_ESRI_KEY || undefined : undefined
+export const ESRI_KEY: string | undefined = (() => {
+  try {
+    return process.env.PUBLIC_ESRI_KEY || undefined
+  } catch {
+    return undefined
+  }
+})()
 
 export function satelliteSource(key: string): RasterSourceSpecification {
   return {
