@@ -1,7 +1,7 @@
 import { Search } from 'lucide-react'
 import { useEffect, useId, useState, type KeyboardEvent } from 'react'
 import { Input } from '@/components/ui/input'
-import { parsePhoton, photonUrl, type Place } from '@/lib/photon'
+import { combinePhotonResults, parsePhoton, photonUrls, type Place } from '@/lib/photon'
 import { cn } from '@/lib/utils'
 
 export function PlaceSearch({ onPick, initialQuery }: { onPick: (place: Place) => void; initialQuery?: string }) {
@@ -18,11 +18,15 @@ export function PlaceSearch({ onPick, initialQuery }: { onPick: (place: Place) =
     const ctrl = new AbortController()
     const t = setTimeout(async () => {
       try {
-        const res = await fetch(photonUrl(query), { signal: ctrl.signal })
-        if (!res.ok) throw new Error(String(res.status))
-        setResults(parsePhoton(await res.json()))
+        const results = await Promise.allSettled(photonUrls(query).map(async (url) => {
+          const res = await fetch(url, { signal: ctrl.signal })
+          if (!res.ok) throw new Error(String(res.status))
+          return parsePhoton(await res.json())
+        }))
+        const combined = combinePhotonResults(results)
+        setResults(combined.places)
         setActive(-1)
-        setFailed(false)
+        setFailed(combined.failed)
       } catch (e) {
         if (!ctrl.signal.aborted) setFailed(true)
       }
