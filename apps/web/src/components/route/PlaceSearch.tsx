@@ -23,6 +23,7 @@ export function PlaceSearch({ onPick, initialQuery }: { onPick: (place: Place) =
           if (!res.ok) throw new Error(String(res.status))
           return parsePhoton(await res.json())
         }))
+        if (ctrl.signal.aborted) return
         const combined = combinePhotonResults(results)
         setResults(combined.places)
         setActive(-1)
