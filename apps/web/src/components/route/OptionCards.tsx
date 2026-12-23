@@ -1,6 +1,6 @@
 import type { RouteOption } from '@ider/shared'
 import { CLASS_COLORS, OPTION_COLORS } from '@/components/map/map-style'
-import { formatDuration, formatKm } from '@/lib/format'
+import { formatDuration, formatKm, preferenceLabel } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 export function optionBadge(i: number): string {
@@ -10,9 +10,7 @@ export function optionBadge(i: number): string {
 export function optionLabel(o: RouteOption, i: number): string {
   if (o.id.startsWith('loop')) return `Opsi ${optionBadge(i)}`
   if (o.id.includes('-rand-')) return `Acak ${optionBadge(i)}`
-  if (o.preference === 'short') return 'Terpendek'
-  if (o.preference === 'easy') return 'Santai'
-  return o.profile.startsWith('road') ? 'Paling mulus' : 'Jalan kecil'
+  return preferenceLabel(o.preference, o.profile.startsWith('road') ? 'road' : 'mtb')
 }
 
 export function SurfaceBar({ option }: { option: RouteOption }) {

@@ -1,3 +1,5 @@
+import type { Bike, Preference } from '@ider/shared'
+
 const km = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 })
 
 export const formatKm = (m: number) => `${km.format(Math.round(m / 100) / 10)} km`
@@ -7,4 +9,10 @@ export function formatDuration(min: number): string {
   const m = Math.round(min % 60)
   if (!h) return `${m} mnt`
   return m ? `${h} j ${m} mnt` : `${h} j`
+}
+
+export function preferenceLabel(pref: Preference, bike?: Bike): string {
+  if (pref === 'short') return 'Terpendek'
+  if (pref === 'easy') return 'Santai'
+  return bike === 'road' ? 'Paling mulus' : 'Jalan kecil'
 }

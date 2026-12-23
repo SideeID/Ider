@@ -1,23 +1,18 @@
-import { INTENT_MAX_CHARS, type Bike, type Intent, type Preference } from '@ider/shared'
+import { INTENT_MAX_CHARS, type Intent } from '@ider/shared'
 import { ArrowUp, MessageSquareText } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { FormError } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { api, ApiError } from '@/lib/api'
-
-const PREF_LABEL: Record<Preference, (bike?: Bike) => string> = {
-  short: () => 'Terpendek',
-  trail_or_main: (bike) => (bike === 'road' ? 'Paling mulus' : 'Jalan kecil'),
-  easy: () => 'Santai',
-}
+import { preferenceLabel } from '@/lib/format'
 
 function intentRows(intent: Intent): [string, string][] {
   const rows: [string, string][] = [['Mode', intent.destinationQuery ? 'Ke tujuan' : intent.mode === 'loop' ? 'Loop' : 'Ke tujuan']]
   if (intent.distanceKm !== undefined) rows.push(['Jarak', `${intent.distanceKm} km`])
   if (intent.bike) rows.push(['Sepeda', intent.bike === 'mtb' ? 'MTB' : 'Roadbike'])
   const pref = intent.avoidClimbs ? 'easy' : intent.preference
-  if (pref) rows.push(['Preferensi', PREF_LABEL[pref](intent.bike)])
+  if (pref) rows.push(['Preferensi', preferenceLabel(pref, intent.bike)])
   if (intent.destinationQuery) rows.push(['Tujuan', intent.destinationQuery])
   if (intent.note) rows.push(['Catatan', intent.note])
   return rows
