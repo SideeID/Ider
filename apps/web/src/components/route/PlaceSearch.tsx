@@ -17,20 +17,16 @@ export function PlaceSearch({ onPick, initialQuery }: { onPick: (place: Place) =
     if (query.length < 3) return setResults([])
     const ctrl = new AbortController()
     const t = setTimeout(async () => {
-      try {
-        const results = await Promise.allSettled(photonUrls(query).map(async (url) => {
-          const res = await fetch(url, { signal: ctrl.signal })
-          if (!res.ok) throw new Error(String(res.status))
-          return parsePhoton(await res.json())
-        }))
-        if (ctrl.signal.aborted) return
-        const combined = combinePhotonResults(results)
-        setResults(combined.places)
-        setActive(-1)
-        setFailed(combined.failed)
-      } catch (e) {
-        if (!ctrl.signal.aborted) setFailed(true)
-      }
+      const results = await Promise.allSettled(photonUrls(query).map(async (url) => {
+        const res = await fetch(url, { signal: ctrl.signal })
+        if (!res.ok) throw new Error(String(res.status))
+        return parsePhoton(await res.json())
+      }))
+      if (ctrl.signal.aborted) return
+      const combined = combinePhotonResults(results)
+      setResults(combined.places)
+      setActive(-1)
+      setFailed(combined.failed)
     }, 300)
     return () => { clearTimeout(t); ctrl.abort() }
   }, [q])
