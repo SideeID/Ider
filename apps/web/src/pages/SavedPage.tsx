@@ -6,10 +6,8 @@ import { PageShell } from '@/components/layout/PageShell'
 import { Button } from '@/components/ui/button'
 import { FormError } from '@/components/ui/field'
 import { api, errorMessage } from '@/lib/api'
-import { formatKm } from '@/lib/format'
+import { formatDate, formatKm } from '@/lib/format'
 import { downloadGpx } from '@/lib/gpx'
-
-const dateFmt = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
 
 export function SavedPage() {
   const navigate = useNavigate()
@@ -39,7 +37,7 @@ export function SavedPage() {
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold">{r.name}</p>
               <p className="text-sm text-muted">
-                {r.kind === 'loop' ? 'Loop' : 'Ke tujuan'} · {r.bike === 'mtb' ? 'MTB' : 'Roadbike'} · {formatKm(r.option.stats.distanceM)} · {dateFmt.format(new Date(r.createdAt))}
+                {r.kind === 'loop' ? 'Loop' : 'Ke tujuan'} · {r.bike === 'mtb' ? 'MTB' : 'Roadbike'} · {formatKm(r.option.stats.distanceM)} · {formatDate(r.createdAt)}
               </p>
             </div>
             <div className="flex gap-2">

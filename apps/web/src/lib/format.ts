@@ -2,6 +2,9 @@ import type { Bike, Preference } from '@ider/shared'
 
 const km = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 })
 
+const dateFmt = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+
+export const formatDate = (iso: string) => dateFmt.format(new Date(iso))
 export const formatKm = (m: number) => `${km.format(Math.round(m / 100) / 10)} km`
 
 export function formatDuration(min: number): string {
