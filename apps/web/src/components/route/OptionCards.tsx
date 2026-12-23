@@ -53,7 +53,7 @@ export function OptionCards({ options, selectedId, onSelect }: {
   onSelect: (id: string) => void
 }) {
   return (
-    <div className="snap-x-mandatory scrollbar-hide -mx-4 flex gap-3 overflow-x-auto px-4 py-1 lg:hidden">
+    <div className="snap-x snap-mandatory scrollbar-hide -mx-4 flex gap-3 overflow-x-auto px-4 py-1 lg:hidden">
       {options.map((o, i) => {
         const selected = o.id === selectedId
         return (
