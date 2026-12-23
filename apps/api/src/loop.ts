@@ -15,6 +15,7 @@ import { computeStats, toOption } from './stats'
 
 export interface Candidate { route: BrouterRoute; bearing: number; lengthM: number; overlap: number; stats: RouteStats }
 
+// Dari keliling = 2πr; f mengoreksi jalan asli yang berkelok dan lebih panjang dari lingkaran.
 export function radiusFor(targetM: number, f = TORTUOSITY): number {
   return targetM / (2 * Math.PI * f)
 }
@@ -26,6 +27,7 @@ const angularDiff = (a: number, b: number) => {
   return d > 180 ? 360 - d : d
 }
 
+// Skor makin kecil makin baik. Untuk MTB, jalan raya menambah skor dan jalan tanah menguranginya.
 export function scoreCandidate(c: Candidate, targetM: number, bike: Bike): number {
   const w = SCORE_WEIGHTS
   const roads = bike === 'road' ? 0 : w.mainRoad * c.stats.mainRoadPct / 100 - w.unpaved * c.stats.unpavedPct / 100
@@ -34,6 +36,7 @@ export function scoreCandidate(c: Candidate, targetM: number, bike: Bike): numbe
 
 const coordsOf = (c: Candidate) => c.route.points.map((x) => x.p)
 
+// Ambil sampai n kandidat yang tidak saling mirip; kalau semua di luar toleransi, cukup satu yang jaraknya terdekat.
 export function pickDiverse(
   cands: Candidate[],
   targetM: number,
@@ -100,6 +103,7 @@ export async function generateLoop(
       const prev = best.get(bearing)
       if (!prev || distErr(cand, targetM) < distErr(prev, targetM)) best.set(bearing, cand)
       if (distErr(cand, targetM) <= DISTANCE_TOLERANCE || !L) break
+      // Rute kepanjangan mengecilkan radius, kependekan membesarkannya, lalu dicoba lagi.
       r *= targetM / L
     }
   }

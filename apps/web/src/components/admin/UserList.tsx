@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input'
 import { api, ApiError } from '@/lib/api'
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789'
+// Byte di atas batas ini dibuang supaya peluang tiap karakter sama.
 const MAX_BYTE = 256 - (256 % ALPHABET.length)
 const dateFmt = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
 

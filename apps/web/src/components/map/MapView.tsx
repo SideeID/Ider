@@ -69,6 +69,7 @@ export function MapView(props: MapViewProps) {
   const container = useRef<HTMLDivElement>(null)
   const map = useRef<MlMap | null>(null)
   const markers = useRef<{ start?: Marker; dest?: Marker; user?: Marker }>({})
+  // Listener peta dipasang sekali saja, jadi handler terbaru dibaca lewat ref.
   const handlers = useRef(props)
   handlers.current = props
   const [ready, setReady] = useState(false)

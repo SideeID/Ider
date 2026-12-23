@@ -105,6 +105,7 @@ const parse: Handler = async (req, ctx) => {
     'SELECT gemini_calls FROM usage WHERE user_id = ? AND day = ?',
   ).get(user.id, day)?.gemini_calls ?? 0
   if (used >= GEMINI_DAILY_LIMIT) return fail('quota_exceeded', 429, 'Jatah AI hari ini sudah habis. Isi form manual dulu ya.')
+  // Dihitung sebelum memanggil Gemini, jadi panggilan yang gagal tetap memakan jatah.
   db.run(
     `INSERT INTO usage (user_id, day, gemini_calls) VALUES (?, ?, 1)
      ON CONFLICT (user_id, day) DO UPDATE SET gemini_calls = gemini_calls + 1`,

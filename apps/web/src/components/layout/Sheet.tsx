@@ -29,6 +29,7 @@ export function Sheet({ children, label = 'Panel rute', snap: controlled, onSnap
     if (Math.abs(dy) > 5) d.moved = true
     if (d.moved) setDragH(Math.min(heightOf('full'), Math.max(heightOf('peek'), d.h - dy)))
   }
+  // Tap pindah ke ukuran berikutnya, geser memilih ukuran terdekat.
   const up = () => {
     const d = drag.current
     drag.current = null

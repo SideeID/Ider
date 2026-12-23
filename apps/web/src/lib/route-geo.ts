@@ -3,6 +3,7 @@ import type { FeatureCollection, LineString } from 'geojson'
 
 export type ClassFeatures = FeatureCollection<LineString, { roadClass: RoadClass }>
 
+// Ruas berurutan yang kelas jalannya sama digabung jadi satu garis.
 export function routeToFeatures(option: Pick<RouteOption, 'coords' | 'classes'>): ClassFeatures {
   const fc: ClassFeatures = { type: 'FeatureCollection', features: [] }
   option.classes.forEach((roadClass, i) => {

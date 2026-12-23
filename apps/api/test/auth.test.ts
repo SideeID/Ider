@@ -1,6 +1,6 @@
-import { afterEach, expect, test } from 'bun:test'
+import { afterEach, expect, spyOn, test } from 'bun:test'
 import { startTestServer } from './helpers'
-import { seedAdmin } from '../src/auth'
+import { ipBucket, seedAdmin } from '../src/auth'
 import type { AppEnv } from '../src/env'
 
 const env: AppEnv = {
@@ -79,6 +79,46 @@ test('11x gagal dari IP sama → 429', async () => {
   expect(res.status).toBe(429)
   expect((await errorOf(res)).error).toBe('rate_limited')
   expect((await login('admin', 'admin-pass-1', '8.8.8.8')).status).toBe(200)
+})
+
+test('percobaan bersamaan tetap kena batas, hash jalan satu-satu', async () => {
+  start()
+  const real = Bun.password.verify
+  let active = 0
+  let peak = 0
+  const spy = spyOn(Bun.password, 'verify').mockImplementation(async (...args: Parameters<typeof real>) => {
+    peak = Math.max(peak, ++active)
+    try {
+      return await real(...args)
+    } finally {
+      active--
+    }
+  })
+  try {
+    const statuses = (await Promise.all(Array.from({ length: 15 }, () => login('admin', 'salah', '7.7.7.7')))).map((r) => r.status)
+    expect(statuses.filter((x) => x === 401)).toHaveLength(10)
+    expect(statuses.filter((x) => x === 429)).toHaveLength(5)
+    expect(peak).toBe(1)
+  } finally {
+    spy.mockRestore()
+  }
+})
+
+test('login benar tidak menghapus hitungan gagal, dan tidak ikut dihitung', async () => {
+  start()
+  for (let i = 0; i < 9; i++) expect((await login('admin', 'salah')).status).toBe(401)
+  for (let i = 0; i < 3; i++) expect((await login('admin', 'admin-pass-1')).status).toBe(200)
+  expect((await login('admin', 'salah')).status).toBe(401)
+  expect((await login('admin', 'salah')).status).toBe(429)
+})
+
+test('ipBucket: IPv6 per /64, IPv4 apa adanya', () => {
+  expect(ipBucket('2001:db8::1')).toBe(ipBucket('2001:0DB8:0:0:ffff::2'))
+  expect(ipBucket('2001:db8:0:1::1')).not.toBe(ipBucket('2001:db8::1'))
+  expect(ipBucket('::1')).toBe(ipBucket('0:0:0:0:0:0:0:2'))
+  expect(ipBucket('203.0.113.7')).toBe('203.0.113.7')
+  expect(ipBucket('::ffff:203.0.113.7')).not.toBe(ipBucket('::ffff:203.0.113.8'))
+  expect(ipBucket('unknown')).toBe('unknown')
 })
 
 test('user must_change_password hanya boleh /me & /me/password', async () => {

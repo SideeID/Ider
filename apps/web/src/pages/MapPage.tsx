@@ -37,6 +37,7 @@ const fitPadding = (desktop: boolean, hasOptions: boolean) => desktop
   ? { top: 96, right: 84, bottom: hasOptions ? 328 : 48, left: 400 }
   : { top: 80, right: 64, bottom: Math.round(window.innerHeight * 0.5) + 16, left: 24 }
 
+// Arah loop dibaca dari id "loop-<derajat>"; server menerima paling banyak 36.
 const loopBearings = (opts: RouteOption[]) =>
   opts.flatMap((o) => {
     const m = /^loop-(\d+)/.exec(o.id)
@@ -73,6 +74,7 @@ export function MapPage() {
   const userPicked = useRef(false)
   const savedOpenRef = useRef(false)
   const ridingRef = useRef(false)
+  // Naik tiap daftar rute diganti, supaya hasil acak yang telat datang diabaikan.
   const genRef = useRef(0)
   savedOpenRef.current = savedName !== null
   ridingRef.current = riding

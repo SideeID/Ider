@@ -46,6 +46,7 @@ export function createLimiter(max: number) {
   const acquire = () => (active < max ? (active++, Promise.resolve()) : new Promise<void>((r) => queue.push(r)))
   const release = () => {
     const next = queue.shift()
+    // Slot langsung diserahkan ke antrean berikutnya, jadi active tidak berubah.
     if (next) next()
     else active--
   }

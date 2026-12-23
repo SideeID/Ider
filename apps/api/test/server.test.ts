@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test'
-import { startTestServer } from './helpers'
+import { fakeRoute, startTestServer } from './helpers'
 import { RoutingUnavailableError } from '../src/brouter'
 
 let s: ReturnType<typeof startTestServer>
@@ -10,6 +10,19 @@ test('health tanpa secret boleh, melapor brouter mati', async () => {
   const res = await fetch(`${s.url}/api/health`)
   expect(res.status).toBe(200)
   expect(await res.json()).toEqual({ ok: true, brouter: false })
+})
+test('health berbarengan berbagi satu cek BRouter, dicek ulang setelah cache habis', async () => {
+  let t = 1_000_000
+  let calls = 0
+  const route = fakeRoute()
+  s = startTestServer({ now: () => t, route: async (...args) => { calls++; await Bun.sleep(20); return route(...args) } })
+  const hit = async () => (await fetch(`${s.url}/api/health`)).json()
+  expect(await Promise.all(Array.from({ length: 20 }, hit))).toEqual(Array(20).fill({ ok: true, brouter: true }))
+  await hit()
+  expect(calls).toBe(1)
+  t += 10_000
+  await hit()
+  expect(calls).toBe(2)
 })
 test('endpoint lain tanpa X-Proxy-Secret ditolak', async () => {
   s = startTestServer()

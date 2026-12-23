@@ -22,7 +22,7 @@ export function satelliteSource(key: string): RasterSourceSpecification {
   }
 }
 
-// Setara oklch(0.53 0.12 85) / (0.55 0.13 235) / (0.5 0.14 152); parser warna MapLibre belum mendukung oklch.
+// Pakai hex karena parser warna MapLibre belum mendukung oklch.
 export const OPTION_COLORS = ['#8b6500', '#007bb2', '#007938', '#7c3aed', '#be185d', '#0f766e', '#4338ca', '#9a3412']
 
 export const CLASS_COLORS: Record<RoadClass, string> = {

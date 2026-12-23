@@ -3,7 +3,6 @@ import index from './index.html'
 const API = process.env.DEV_API_URL ?? 'http://localhost:3000'
 const SECRET = process.env.DEV_PROXY_SECRET ?? 'dev'
 
-// Meniru Worker: teruskan /api/* ke api lokal dengan secret dan IP klien.
 Bun.serve({
   port: 5173,
   development: true,
