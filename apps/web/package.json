@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "bun --hot dev.ts",
     "build": "bun build.ts",
-    "deploy": "bun run build && wrangler deploy"
+    "deploy": "bun run build && bunx wrangler deploy"
   },
   "dependencies": {
     "@ider/shared": "workspace:*",
