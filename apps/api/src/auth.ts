@@ -3,6 +3,7 @@ import {
   normalizeUsername, PASSWORD_MIN,
   type Bike, type ChangePasswordRequest, type LoginRequest, type Me, type Role, type UpdateMeRequest,
 } from '@ider/shared'
+import { createLimiter } from './brouter'
 import { LOGIN_MAX_FAILS, LOGIN_WINDOW_MS, SESSION_COOKIE, SESSION_TTL_MS } from './config'
 import type { AppEnv } from './env'
 import { fail, json, readJson } from './http'
@@ -61,6 +62,11 @@ export function seedAdmin(db: Database, env: AppEnv): void {
   )
 }
 
+// argon2id memakai ~64 MB per hash dan container API cuma 192 MB, jadi antre satu-satu.
+const oneHash = createLimiter(1)
+export const hashPassword = (password: string) => oneHash(() => Bun.password.hash(password))
+const verifyPassword = (password: string, hash: string) => oneHash(() => Bun.password.verify(password, hash))
+
 // ponytail: in-memory per proses, hilang saat restart; entri IP lama hanya ditimpa, tidak disapu.
 export function createLoginLimiter(max = LOGIN_MAX_FAILS, windowMs = LOGIN_WINDOW_MS, now: () => number = Date.now) {
   const fails = new Map<string, { count: number; until: number }>()
@@ -112,7 +118,7 @@ export function authRoutes(now: () => number): RouteTable {
     }
     const { db } = ctx.deps
     const user = db.query<UserRow, [string]>('SELECT * FROM users WHERE username = ?').get(normalizeUsername(body.username))
-    const ok = await Bun.password.verify(body.password, user?.password_hash ?? DUMMY_HASH)
+    const ok = await verifyPassword(body.password, user?.password_hash ?? DUMMY_HASH)
     if (!user || !ok || user.disabled) {
       limiter.fail(ctx.ip)
       return fail('unauthorized', 401, BAD_LOGIN)
@@ -153,7 +159,7 @@ export function authRoutes(now: () => number): RouteTable {
     if (typeof body?.oldPassword !== 'string' || typeof body.newPassword !== 'string') {
       return fail('invalid_input', 400, 'Password lama dan baru wajib diisi.')
     }
-    if (!(await Bun.password.verify(body.oldPassword, user.password_hash))) {
+    if (!(await verifyPassword(body.oldPassword, user.password_hash))) {
       return fail('invalid_input', 400, 'Password lama salah.')
     }
     if (body.newPassword.length < PASSWORD_MIN) {
@@ -163,7 +169,7 @@ export function authRoutes(now: () => number): RouteTable {
       return fail('invalid_input', 400, 'Password baru harus beda dari yang lama.')
     }
     const { db } = ctx.deps
-    db.run('UPDATE users SET password_hash = ?, must_change_password = 0 WHERE id = ?', [await Bun.password.hash(body.newPassword), user.id])
+    db.run('UPDATE users SET password_hash = ?, must_change_password = 0 WHERE id = ?', [await hashPassword(body.newPassword), user.id])
     deleteUserSessions(db, user.id)
     setSessionCookie(req, createSession(db, user.id, ctx.now))
     return json(toMe({ ...user, must_change_password: 0 }))

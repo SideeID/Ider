@@ -2,7 +2,7 @@ import {
   normalizeUsername, PASSWORD_MIN, USERNAME_RE,
   type AdminUser, type DisableRequest, type InviteRequest, type ResetRequest,
 } from '@ider/shared'
-import { deleteUserSessions, requireUser, type UserRow } from './auth'
+import { deleteUserSessions, hashPassword, requireUser, type UserRow } from './auth'
 import { fail, json, readJson } from './http'
 import type { Ctx, Handler, RouteTable } from './server'
 
@@ -52,7 +52,7 @@ const invite: Handler = async (req, ctx) => {
   }
   const { lastInsertRowid } = db.run(
     "INSERT INTO users (username, password_hash, role, must_change_password) VALUES (?, ?, 'user', 1)",
-    [username, await Bun.password.hash(body.password)],
+    [username, await hashPassword(body.password)],
   )
   return json(toAdminUser(findUser(ctx, Number(lastInsertRowid))!), 201)
 }
@@ -62,7 +62,7 @@ const reset: Handler = async (req, ctx) => {
   if (target instanceof Response) return target
   const body = await readJson<ResetRequest>(req)
   if (typeof body?.password !== 'string' || body.password.length < PASSWORD_MIN) return badPassword()
-  ctx.deps.db.run('UPDATE users SET password_hash = ?, must_change_password = 1 WHERE id = ?', [await Bun.password.hash(body.password), target.id])
+  ctx.deps.db.run('UPDATE users SET password_hash = ?, must_change_password = 1 WHERE id = ?', [await hashPassword(body.password), target.id])
   deleteUserSessions(ctx.deps.db, target.id)
   return json(toAdminUser(findUser(ctx, target.id)!))
 }
