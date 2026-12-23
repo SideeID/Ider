@@ -46,10 +46,6 @@ export const SULAWESI_SEARCH_BBOX: RegionBbox = {
 }
 
 export type RegionId = 'jatim' | 'sulawesi'
-export const SUPPORTED_REGION_BBOXES: readonly RegionBbox[] = [
-  JATIM_BBOX,
-  ...sulawesiBboxes,
-]
 export const PLACE_SEARCH_BBOXES: readonly RegionBbox[] = [
   JATIM_BBOX,
   SULAWESI_SEARCH_BBOX,
@@ -69,22 +65,14 @@ export const PROFILES = {
   road: { short: 'road-short', trail_or_main: 'road-main', easy: 'road-easy' }
 } as const satisfies Record<Bike, Record<Preference, ProfileKey>>
 
-export function isInJatim([lon, lat]: LngLat): boolean {
-  const b = JATIM_BBOX
-  return lon >= b.minLon && lon <= b.maxLon && lat >= b.minLat && lat <= b.maxLat
-}
+const inBbox = ([lon, lat]: LngLat, b: RegionBbox) =>
+  lon >= b.minLon && lon <= b.maxLon && lat >= b.minLat && lat <= b.maxLat
+
+export const isInJatim = (point: LngLat): boolean => inBbox(point, JATIM_BBOX)
 
 export function regionOf(point: LngLat): RegionId | undefined {
   if (isInJatim(point)) return 'jatim'
-  if (
-    sulawesiBboxes.some(
-      (b) =>
-        point[0] >= b.minLon &&
-        point[0] <= b.maxLon &&
-        point[1] >= b.minLat &&
-        point[1] <= b.maxLat,
-    )
-  ) return 'sulawesi'
+  if (sulawesiBboxes.some((b) => inBbox(point, b))) return 'sulawesi'
   return undefined
 }
 
