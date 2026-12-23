@@ -26,11 +26,22 @@ type Method = 'GET' | 'POST' | 'PUT' | 'DELETE'
 export type RouteTable = Record<string, Partial<Record<Method, Handler>>>
 
 const HEALTH_TIMEOUT_MS = 3000
+const HEALTH_CACHE_MS = 10_000
 
-const health: Handler = async (_req, { deps }) => {
-  const probe = deps.route([DEFAULT_CENTER, destination(DEFAULT_CENTER, 90, 300)], 'mtb-short').then(() => true, () => false)
-  const brouter = await Promise.race([probe, Bun.sleep(HEALTH_TIMEOUT_MS).then(() => false)])
-  return json({ ok: true, brouter })
+function createHealth(now: () => number): Handler {
+  let probe = Promise.resolve(false)
+  let staleAt = 0
+  return async (_req, { deps }) => {
+    if (now() >= staleAt) {
+      // Infinity selama cek berjalan, supaya tidak ada cek kedua.
+      staleAt = Infinity
+      probe = deps.route([DEFAULT_CENTER, destination(DEFAULT_CENTER, 90, 300)], 'mtb-short')
+        .then(() => true, () => false)
+        .finally(() => { staleAt = now() + HEALTH_CACHE_MS })
+    }
+    const brouter = await Promise.race([probe, Bun.sleep(HEALTH_TIMEOUT_MS).then(() => false)])
+    return json({ ok: true, brouter })
+  }
 }
 
 function sameSecret(a: string | null, b: string): boolean {
@@ -58,9 +69,10 @@ function guard(deps: AppDeps, handler: Handler, isHealth = false) {
 }
 
 export function createServer(deps: AppDeps, port = 0) {
+  const now = deps.now ?? Date.now
   const table: RouteTable = {
-    '/api/health': { GET: health },
-    ...authRoutes(deps.now ?? Date.now),
+    '/api/health': { GET: createHealth(now) },
+    ...authRoutes(now),
     ...adminRoutes,
     ...routeRoutes,
     ...loopRoutes,
