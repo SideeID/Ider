@@ -8,11 +8,13 @@
   ],
   "scripts": {
     "test": "bun test",
+    "release": "release-it",
     "typecheck": "tsc --noEmit -p packages/shared && tsc --noEmit -p apps/api && tsc --noEmit -p apps/web",
     "brouter:dev": "docker build -t ider-brouter-dev infra/brouter && docker run --rm --name ider-brouter-dev -p 127.0.0.1:17777:17777 -v $PWD/segments:/segments:ro ider-brouter-dev"
   },
   "devDependencies": {
     "@types/bun": "latest",
+    "release-it": "21.3.0",
     "typescript": "^5.9.3"
   }
 }

@@ -1,0 +1,18 @@
+{
+  "increment": "patch",
+  "npm": false,
+  "git": {
+    "requireBranch": "main",
+    "commit": false,
+    "tagName": "v${version}"
+  },
+  "github": {
+    "release": true,
+    "releaseName": "v${version}",
+    "autoGenerate": true
+  },
+  "hooks": {
+    "before:init": "git pull --ff-only",
+    "after:bump": "./scripts/build-push.sh ${version}"
+  }
+}
