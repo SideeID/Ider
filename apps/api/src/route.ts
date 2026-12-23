@@ -31,6 +31,7 @@ export async function planToDestination(
   random: () => number = Math.random,
 ): Promise<RouteResponse> {
   if (randomize) {
+    // Titik antara acak di kiri atau kanan garis lurus, supaya hasilnya beda dari rute biasa.
     const startSide = random() < 0.5 ? 0 : 1
     const rot = Math.floor(random() * PREFERENCES.length)
     const order = PREFERENCES.map((_, i) => PREFERENCES[(rot + i) % PREFERENCES.length]!)
@@ -57,6 +58,7 @@ export async function planToDestination(
   const options: RouteOption[] = []
   for (const [i, pref] of PREFERENCES.entries()) {
     const profile = PROFILES[bike][pref]
+    // Profil yang rutenya kembar dicoba sekali lagi dengan alternatif 1, lalu dibuang kalau masih kembar.
     const isTwin = (r: BrouterRoute) => options.some((o) => sharedRatio(coordsOf(r), o.coords) > DEDUPE_SHARED)
     let r = first[i]
     let idx = 0
@@ -74,6 +76,7 @@ export function preferenceOf(bike: Bike, profile: ProfileKey): Preference | unde
   return PREFERENCES.find((p) => PROFILES[bike][p] === profile)
 }
 
+// Coba alternatif BRouter dulu; kalau semua masih mirip rute pergi, paksa lewat titik antara di kiri dan kanan.
 export async function planReturn({ from, to, bike, profile, outbound }: ReturnRequest, route: RouteFn): Promise<ReturnResponse> {
   const candidates: { id: string; r: BrouterRoute; shared: number }[] = []
   const add = (id: string, r: BrouterRoute) => candidates.push({ id, r, shared: sharedRatio(coordsOf(r), outbound) })

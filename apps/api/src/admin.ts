@@ -19,7 +19,6 @@ function findUser(ctx: Ctx, id: number) {
   return ctx.deps.db.query<UserRow, [number]>('SELECT * FROM users WHERE id = ?').get(id)
 }
 
-// Admin, target ada, dan bukan dirinya sendiri.
 function targetUser(req: Bun.BunRequest, ctx: Ctx): UserRow | Response {
   const me = requireUser(req, ctx, { admin: true })
   if (me instanceof Response) return me

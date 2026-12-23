@@ -12,6 +12,7 @@ export function classifyWay(wayTags: string): RoadClass {
   const highway = tags.get('highway') ?? ''
   const surface = tags.get('surface')
   if (surface && UNPAVED.has(surface)) return 'unpaved'
+  // Jalur offroad tanpa tag surface dianggap jalan tanah.
   if (OFFROAD.has(highway)) return surface ? 'other' : 'unpaved'
   if (MAIN.test(highway)) return 'main'
   if (SMALL.has(highway)) return 'small'
