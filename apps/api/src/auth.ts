@@ -67,21 +67,30 @@ const oneHash = createLimiter(1)
 export const hashPassword = (password: string) => oneHash(() => Bun.password.hash(password))
 const verifyPassword = (password: string, hash: string) => oneHash(() => Bun.password.verify(password, hash))
 
-// ponytail: in-memory per proses, hilang saat restart; entri IP lama hanya ditimpa, tidak disapu.
+// Satu pelanggan IPv6 biasanya memegang satu /64 penuh, jadi dihitung sebagai satu alamat.
+export function ipBucket(ip: string): string {
+  if (!ip.includes(':') || ip.includes('.')) return ip
+  const [head, tail] = ip.split('::').map((part) => (part ? part.split(':') : [])) as [string[], string[]?]
+  const groups = tail ? [...head, ...Array<string>(Math.max(0, 8 - head.length - tail.length)).fill('0'), ...tail] : head
+  return groups.slice(0, 4).map((g) => parseInt(g, 16).toString(16)).join(':')
+}
+
 export function createLoginLimiter(max = LOGIN_MAX_FAILS, windowMs = LOGIN_WINDOW_MS, now: () => number = Date.now) {
-  const fails = new Map<string, { count: number; until: number }>()
+  const tries = new Map<string, { count: number; until: number }>()
   return {
-    blocked(ip: string) {
-      const e = fails.get(ip)
-      return !!e && e.until > now() && e.count >= max
-    },
-    fail(ip: string) {
-      const e = fails.get(ip)
-      if (!e || e.until <= now()) fails.set(ip, { count: 1, until: now() + windowMs })
+    // Dihitung sebelum password dicek, supaya percobaan bersamaan tidak lolos batas.
+    take(ip: string): boolean {
+      const key = ipBucket(ip)
+      const e = tries.get(key)
+      if (!e || e.until <= now()) tries.set(key, { count: 1, until: now() + windowMs })
+      else if (e.count >= max) return false
       else e.count++
+      return true
     },
-    reset(ip: string) {
-      fails.delete(ip)
+    // Login berhasil hanya mengembalikan jatahnya sendiri; kegagalan sebelumnya tetap terhitung.
+    refund(ip: string) {
+      const e = tries.get(ipBucket(ip))
+      if (e && e.count > 0) e.count--
     },
   }
 }
@@ -111,19 +120,16 @@ export function authRoutes(now: () => number): RouteTable {
   const limiter = createLoginLimiter(LOGIN_MAX_FAILS, LOGIN_WINDOW_MS, now)
 
   const login: Handler = async (req, ctx) => {
-    if (limiter.blocked(ctx.ip)) return fail('rate_limited', 429, 'Terlalu banyak percobaan. Coba lagi 15 menit lagi.')
     const body = await readJson<LoginRequest>(req)
     if (typeof body?.username !== 'string' || typeof body.password !== 'string') {
       return fail('invalid_input', 400, 'Username dan password wajib diisi.')
     }
+    if (!limiter.take(ctx.ip)) return fail('rate_limited', 429, 'Terlalu banyak percobaan. Coba lagi 15 menit lagi.')
     const { db } = ctx.deps
     const user = db.query<UserRow, [string]>('SELECT * FROM users WHERE username = ?').get(normalizeUsername(body.username))
     const ok = await verifyPassword(body.password, user?.password_hash ?? DUMMY_HASH)
-    if (!user || !ok || user.disabled) {
-      limiter.fail(ctx.ip)
-      return fail('unauthorized', 401, BAD_LOGIN)
-    }
-    limiter.reset(ctx.ip)
+    if (!user || !ok || user.disabled) return fail('unauthorized', 401, BAD_LOGIN)
+    limiter.refund(ctx.ip)
     db.run('DELETE FROM sessions WHERE expires_at <= ?', [ctx.now])
     setSessionCookie(req, createSession(db, user.id, ctx.now))
     return json(toMe(user))
