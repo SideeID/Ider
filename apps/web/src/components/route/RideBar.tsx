@@ -14,6 +14,7 @@ export function RideBar({ option, onStop }: { option: RouteOption; onStop: () =>
       if (cancelled) void l.release()
       else lock = l
     }, () => { if (!cancelled) setUnsupported(true) })
+    // Browser melepas wake lock saat tab disembunyikan, jadi diminta lagi saat tampil.
     const onVisible = () => { if (document.visibilityState === 'visible') void acquire() }
     void acquire()
     document.addEventListener('visibilitychange', onVisible)
