@@ -50,11 +50,17 @@ bun run typecheck
 
 ## Deploy
 
-Backend & BRouter (from your laptop, `docker login ghcr.io` with a `write:packages` PAT first):
+Backend & BRouter (from your laptop on a clean `main`, with Docker running and `docker login ghcr.io` done using a `write:packages` PAT):
 
 ```bash
-./scripts/build-push.sh 0.1.0
+bun run release            # next patch, e.g. 0.1.3 -> 0.1.4
+bun run release --dry-run  # print the steps only
+bun run release 0.1.3      # explicit version, required for the first release (no tags yet)
 ```
+
+This builds and pushes both images, then tags the commit `vX.Y.Z` and creates the GitHub release. If the push fails, nothing is tagged. Set `GITHUB_TOKEN` (repo contents: write) to create the release directly; without it, release-it opens a prefilled release page in the browser.
+
+To push images without a release, run `./scripts/build-push.sh X.Y.Z`.
 
 On the VPS (`~/apps/ider/`):
 - Copy `infra/docker-compose.yml` and create `.env` from `infra/.env.example`.

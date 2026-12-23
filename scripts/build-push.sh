@@ -3,6 +3,7 @@ set -euo pipefail
 
 REGISTRY=ghcr.io/sideeid
 PLATFORM=linux/amd64
+SOURCE=https://github.com/SideeID/Ider
 
 usage() {
   echo "Cara pakai: $0 <X.Y.Z> [api|brouter|all]"
@@ -27,7 +28,7 @@ run() {
 pushed=()
 build() {
   local name=$1 dockerfile=$2 context=$3
-  if ! run docker buildx build --platform "$PLATFORM" -f "$dockerfile" -t "$REGISTRY/$name:$V" --push "$context"; then
+  if ! run docker buildx build --platform "$PLATFORM" --label "org.opencontainers.image.source=$SOURCE" -f "$dockerfile" -t "$REGISTRY/$name:$V" --push "$context"; then
     echo "Push gagal. Login dulu: docker login ghcr.io -u sideeid (PAT dengan scope write:packages)"
     exit 1
   fi
