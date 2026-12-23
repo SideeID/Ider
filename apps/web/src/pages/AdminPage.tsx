@@ -6,7 +6,7 @@ import { PageShell } from '@/components/layout/PageShell'
 import { Button } from '@/components/ui/button'
 import { Field, FormError } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { api, ApiError } from '@/lib/api'
+import { api, errorMessage } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 
 export function AdminPage() {
@@ -20,7 +20,7 @@ export function AdminPage() {
   const [listError, setListError] = useState<string | null>(null)
 
   useEffect(() => {
-    api.adminUsers().then(setUsers, (e) => setListError(e instanceof ApiError ? e.message : 'Gagal memuat daftar user.'))
+    api.adminUsers().then(setUsers, (e) => setListError(errorMessage(e)))
   }, [])
 
   const invite = async (e: FormEvent) => {
@@ -34,7 +34,7 @@ export function AdminPage() {
       setUsername('')
       setPassword('')
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Gagal mengundang user.')
+      setError(errorMessage(err))
     } finally {
       setBusy(false)
     }

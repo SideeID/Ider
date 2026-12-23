@@ -6,15 +6,11 @@ const ORDER: SheetSnap[] = ['peek', 'half', 'full']
 const heightOf = (snap: SheetSnap) =>
   snap === 'peek' ? 132 : Math.round(window.innerHeight * (snap === 'half' ? 0.5 : 0.88))
 
-export function Sheet({ children, label = 'Panel rute', snap: controlled, onSnapChange }: {
+export function Sheet({ children, snap, onSnapChange }: {
   children: ReactNode
-  label?: string
-  snap?: SheetSnap
-  onSnapChange?: (snap: SheetSnap) => void
+  snap: SheetSnap
+  onSnapChange: (snap: SheetSnap) => void
 }) {
-  const [own, setOwn] = useState<SheetSnap>('peek')
-  const snap = controlled ?? own
-  const setSnap = (s: SheetSnap) => { setOwn(s); onSnapChange?.(s) }
   const [dragH, setDragH] = useState<number | null>(null)
   const drag = useRef<{ y: number; h: number; moved: boolean } | null>(null)
 
@@ -34,14 +30,14 @@ export function Sheet({ children, label = 'Panel rute', snap: controlled, onSnap
     const d = drag.current
     drag.current = null
     if (!d) return
-    if (!d.moved) setSnap(ORDER[(ORDER.indexOf(snap) + 1) % ORDER.length]!)
-    else if (dragH !== null) setSnap(ORDER.reduce((a, b) => (Math.abs(heightOf(b) - dragH) < Math.abs(heightOf(a) - dragH) ? b : a)))
+    if (!d.moved) onSnapChange(ORDER[(ORDER.indexOf(snap) + 1) % ORDER.length]!)
+    else if (dragH !== null) onSnapChange(ORDER.reduce((a, b) => (Math.abs(heightOf(b) - dragH) < Math.abs(heightOf(a) - dragH) ? b : a)))
     setDragH(null)
   }
 
   return (
     <section
-      aria-label={label}
+      aria-label="Panel rute"
       style={{ '--sheet-h': `${dragH ?? heightOf(snap)}px` } as CSSProperties}
       className={cn(
         'material-chrome fixed inset-x-0 bottom-0 z-40 flex h-[var(--sheet-h)] flex-col rounded-t-[22px] border border-white/60 shadow-float',
@@ -59,7 +55,7 @@ export function Sheet({ children, label = 'Panel rute', snap: controlled, onSnap
         onKeyDown={(e) => {
           if (e.key !== 'Enter' && e.key !== ' ') return
           e.preventDefault()
-          setSnap(ORDER[(ORDER.indexOf(snap) + 1) % ORDER.length]!)
+          onSnapChange(ORDER[(ORDER.indexOf(snap) + 1) % ORDER.length]!)
         }}
         className="flex h-7 w-full shrink-0 touch-none items-center justify-center lg:hidden"
       >

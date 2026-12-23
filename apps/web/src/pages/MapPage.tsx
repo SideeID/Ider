@@ -17,7 +17,7 @@ import { PlannerForm, type PlaceSeed, type PlannerState } from '@/components/rou
 import { RideBar } from '@/components/route/RideBar'
 import { SelectedActions } from '@/components/route/SelectedActions'
 import { FormError } from '@/components/ui/field'
-import { api, ApiError } from '@/lib/api'
+import { api, errorMessage } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 
 const DESKTOP_MQ = '(min-width: 1024px)'
@@ -124,13 +124,14 @@ export function MapPage() {
       setDestinationLabel(null)
     } else pick(p)
   }
+  const clearRoutes = () => {
+    genRef.current++
+    setOptions([])
+    setSavedName(null)
+    setRandomError(null)
+  }
   const changePlanner = (v: PlannerState) => {
-    if (v.mode !== planner.mode || v.bike !== planner.bike) {
-      genRef.current++
-      setOptions([])
-      setSavedName(null)
-      setRandomError(null)
-    }
+    if (v.mode !== planner.mode || v.bike !== planner.bike) clearRoutes()
     if (v.mode !== planner.mode) setPlaceSeed(null)
     setPlanner(v)
   }
@@ -139,12 +140,7 @@ export function MapPage() {
     const mode = intent.destinationQuery ? 'to_destination' : intent.mode
     const bike = intent.bike ?? planner.bike
     const preference = intent.avoidClimbs ? 'easy' : intent.preference
-    if (mode !== planner.mode || bike !== planner.bike) {
-      genRef.current++
-      setOptions([])
-      setSavedName(null)
-      setRandomError(null)
-    }
+    if (mode !== planner.mode || bike !== planner.bike) clearRoutes()
     setPlanner({ mode, bike, distanceKm: intent.distanceKm ?? planner.distanceKm, preference })
     if (intent.destinationQuery) {
       setDestination(null)
@@ -166,7 +162,7 @@ export function MapPage() {
     setReturnOption(null)
     api.routeReturn({ from: destination, to: start, bike: planner.bike, profile: selected.profile, outbound: selected.coords })
       .then((r) => { if (!stale) setReturnOption(r.option) })
-      .catch((e) => { if (!stale) setReturnError(e instanceof ApiError ? e.message : 'Rute pulang gagal dibuat.') })
+      .catch((e) => { if (!stale) setReturnError(errorMessage(e)) })
     return () => { stale = true }
   }, [isDest, savedName, selected, returnMode])
 
@@ -196,7 +192,7 @@ export function MapPage() {
         showOptions(res.options, res.partial)
       }
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Ada yang error. Coba lagi ya.')
+      setError(errorMessage(e))
     } finally {
       setLoading(false)
     }
@@ -226,7 +222,7 @@ export function MapPage() {
       setOptions((prev) => [...prev, ...fresh])
       setSelectedId(fresh[0]!.id)
     } catch (e) {
-      if (gen === genRef.current) setRandomError(e instanceof ApiError ? e.message : 'Gagal ngacak rute. Coba lagi ya.')
+      if (gen === genRef.current) setRandomError(errorMessage(e))
     } finally {
       setRandomizing(false)
     }

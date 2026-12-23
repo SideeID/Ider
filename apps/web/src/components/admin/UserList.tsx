@@ -4,12 +4,12 @@ import { useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { FormError } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { api, ApiError } from '@/lib/api'
+import { api, errorMessage } from '@/lib/api'
+import { formatDate } from '@/lib/format'
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789'
 // Byte di atas batas ini dibuang supaya peluang tiap karakter sama.
 const MAX_BYTE = 256 - (256 % ALPHABET.length)
-const dateFmt = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
 
 export function randomPassword(len = 10): string {
   const chars: string[] = []
@@ -99,7 +99,7 @@ function UserCard({ user, isSelf, onUpdated }: { user: AdminUser; isSelf: boolea
       setPassword('')
       setResetOpen(false)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Gagal reset password.')
+      setError(errorMessage(err))
     } finally {
       setBusy(false)
     }
@@ -113,7 +113,7 @@ function UserCard({ user, isSelf, onUpdated }: { user: AdminUser; isSelf: boolea
     try {
       onUpdated(await api.setDisabled(user.id, next))
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Gagal mengubah status.')
+      setError(errorMessage(err))
     } finally {
       setBusy(false)
     }
@@ -128,7 +128,7 @@ function UserCard({ user, isSelf, onUpdated }: { user: AdminUser; isSelf: boolea
             <span className="rounded-full bg-paper-alt px-2 py-0.5 text-xs text-muted">{user.role === 'admin' ? 'Admin' : 'User'}</span>
             <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${status.cls}`}>{status.label}</span>
           </div>
-          <p className="mt-0.5 text-xs text-muted">Dibuat {dateFmt.format(new Date(user.createdAt))}</p>
+          <p className="mt-0.5 text-xs text-muted">Dibuat {formatDate(user.createdAt)}</p>
         </div>
         {!isSelf && (
           <div className="flex flex-wrap gap-2">

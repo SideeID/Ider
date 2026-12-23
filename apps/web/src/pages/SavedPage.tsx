@@ -5,18 +5,16 @@ import { useNavigate } from 'react-router'
 import { PageShell } from '@/components/layout/PageShell'
 import { Button } from '@/components/ui/button'
 import { FormError } from '@/components/ui/field'
-import { api, ApiError } from '@/lib/api'
-import { formatKm } from '@/lib/format'
+import { api, errorMessage } from '@/lib/api'
+import { formatDate, formatKm } from '@/lib/format'
 import { downloadGpx } from '@/lib/gpx'
-
-const dateFmt = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
 
 export function SavedPage() {
   const navigate = useNavigate()
   const [routes, setRoutes] = useState<SavedRoute[] | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const load = () => api.listSaved().then(setRoutes, (e) => setError(e instanceof ApiError ? e.message : 'Gagal memuat.'))
+  const load = () => api.listSaved().then(setRoutes, (e) => setError(errorMessage(e)))
   useEffect(() => { void load() }, [])
 
   const remove = async (r: SavedRoute) => {
@@ -25,7 +23,7 @@ export function SavedPage() {
       await api.deleteSaved(r.id)
       setRoutes((rs) => rs?.filter((x) => x.id !== r.id) ?? null)
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Gagal menghapus.')
+      setError(errorMessage(e))
     }
   }
 
@@ -39,7 +37,7 @@ export function SavedPage() {
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold">{r.name}</p>
               <p className="text-sm text-muted">
-                {r.kind === 'loop' ? 'Loop' : 'Ke tujuan'} · {r.bike === 'mtb' ? 'MTB' : 'Roadbike'} · {formatKm(r.option.stats.distanceM)} · {dateFmt.format(new Date(r.createdAt))}
+                {r.kind === 'loop' ? 'Loop' : 'Ke tujuan'} · {r.bike === 'mtb' ? 'MTB' : 'Roadbike'} · {formatKm(r.option.stats.distanceM)} · {formatDate(r.createdAt)}
               </p>
             </div>
             <div className="flex gap-2">

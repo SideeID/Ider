@@ -1,11 +1,10 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
-export function Chip({ pressed, onPressedChange, children, icon, className }: {
+export function Chip({ pressed, onPressedChange, children, className }: {
   pressed: boolean
   onPressedChange: (pressed: boolean) => void
   children: ReactNode
-  icon?: ReactNode
   className?: string
 }) {
   return (
@@ -21,7 +20,6 @@ export function Chip({ pressed, onPressedChange, children, icon, className }: {
         className,
       )}
     >
-      {icon}
       {children}
     </button>
   )

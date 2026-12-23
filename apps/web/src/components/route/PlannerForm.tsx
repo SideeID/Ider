@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
 import { Input } from '@/components/ui/input'
 import { Segmented } from '@/components/ui/segmented'
+import { preferenceLabel } from '@/lib/format'
 import type { Place } from '@/lib/photon'
 import { PlaceSearch } from './PlaceSearch'
 
@@ -12,12 +13,6 @@ export interface PlannerState { mode: RouteKind; bike: Bike; distanceKm: number;
 const DISTANCES = [10, 20, 30, 50]
 
 export interface PlaceSeed { text: string; id: number }
-
-const PREF_LABELS: Record<Preference, (bike: Bike) => string> = {
-  short: () => 'Terpendek',
-  trail_or_main: (bike) => (bike === 'road' ? 'Paling mulus' : 'Jalan kecil'),
-  easy: () => 'Santai',
-}
 
 export function PlannerForm({ value, onChange, onSubmit, onPickPlace, placeSeed, loading, canSubmit, hint, children }: {
   value: PlannerState
@@ -74,7 +69,7 @@ export function PlannerForm({ value, onChange, onSubmit, onPickPlace, placeSeed,
       {value.preference && (
         <div className="flex items-center justify-between gap-2 rounded-xl bg-tint-sand px-3 py-2 text-xs">
           <span className="font-medium text-ink">
-            Preferensi: <b>{PREF_LABELS[value.preference](value.bike)}</b>
+            Preferensi: <b>{preferenceLabel(value.preference, value.bike)}</b>
           </span>
           <button type="button" onClick={() => set({ preference: undefined })} className="font-medium text-ink underline hover:text-terracotta">
             Hapus

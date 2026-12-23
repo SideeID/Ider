@@ -1,46 +1,27 @@
 @import 'tailwindcss';
 
 @theme {
-    --font-sans: 'Poppins', system-ui, sans-serif;
+  --font-sans: 'Poppins', system-ui, sans-serif;
   --font-geist: 'Bricolage Grotesque', 'Poppins', system-ui, sans-serif;
   --font-serif: 'Bricolage Grotesque', 'Poppins', system-ui, sans-serif;
   --font-display: 'Bricolage Grotesque', 'Poppins', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-  --font-sub: 'Poppins', sans-serif;
 
-    --color-brand: oklch(0.894 0.132 91.5);
-  --color-brand-deep: oklch(0.843 0.149 86.5);   --color-brand-light: oklch(0.925 0.095 92);   --color-primary: oklch(0.53 0.12 85);
-  --color-brand-800: oklch(0.32 0.07 80);
-  --color-brand-700: oklch(0.4 0.09 82);
-  --color-brand-600: oklch(0.46 0.1 84);
-  --color-brand-500: oklch(0.53 0.12 85);
-  --color-brand-400: oklch(0.6 0.13 86);
-  --color-brand-300: oklch(0.843 0.149 86.5);
-  --color-brand-200: oklch(0.894 0.132 91.5);
-  --color-brand-100: oklch(0.95 0.06 92);
-
-  --color-ink: oklch(0.316 0.018 46);   --color-ink-inverted: oklch(0.97 0.012 85);
-  --color-paper: oklch(0.989 0.011 85);   --color-paper-alt: oklch(0.975 0.014 84);
+  --color-brand: oklch(0.894 0.132 91.5);
+  --color-brand-deep: oklch(0.843 0.149 86.5);
+  --color-primary: oklch(0.53 0.12 85);
+  --color-ink: oklch(0.316 0.018 46);
+  --color-paper: oklch(0.989 0.011 85);
+  --color-paper-alt: oklch(0.975 0.014 84);
   --color-paper-deep: oklch(0.955 0.02 82);
-  --color-dark: oklch(0.22 0.014 46);
-  --color-dark-surface: oklch(0.27 0.015 46);
-  --color-dark-border: oklch(0.34 0.016 46);
-  --color-dark-muted: oklch(0.72 0.02 70);
   --color-terracotta: var(--color-primary);
-  --color-terracotta-dark: var(--color-brand-600);
-  --color-terracotta-glow: var(--color-brand-300);
-  --color-sage: oklch(0.5 0.14 152);   --color-muted: oklch(0.5 0.019 62);   --color-border: oklch(0.929 0.022 77);   --color-card: oklch(1 0 0);
-  --color-rule: oklch(0.316 0.018 46 / 0.14);
-  --color-heading: oklch(0.316 0.018 46);
-  --color-subtext: oklch(0.5 0.019 62);
-  --rail-half: 40rem;
-  --rule-dash: 6px;
-
-    --color-tint-sky: oklch(0.955 0.035 225);   --color-tint-sage: oklch(0.955 0.035 152);   --color-tint-sand: oklch(0.96 0.05 92);   --color-tint-peach: oklch(0.955 0.04 60);   --color-tint-rose: oklch(0.955 0.03 20);   --color-tint-lilac: oklch(0.955 0.03 300);
+  --color-muted: oklch(0.5 0.019 62);
+  --color-border: oklch(0.929 0.022 77);
+  --color-card: oklch(1 0 0);
+  --color-tint-sand: oklch(0.96 0.05 92);
+  --color-tint-peach: oklch(0.955 0.04 60);
+  --color-tint-rose: oklch(0.955 0.03 20);
   --color-tint-mint: oklch(0.96 0.03 165);
-
-  --color-background: var(--color-paper);
-  --color-foreground: var(--color-ink);
 
   --radius-sm: 0.25rem;
   --radius-md: 0.5rem;
@@ -50,7 +31,6 @@
   --shadow-card: 0 4px 12px -2px oklch(0.316 0.018 46 / 0.08);
   --shadow-elevated: 0 12px 24px -4px oklch(0.316 0.018 46 / 0.12);
   --shadow-float: 0 18px 50px -12px oklch(0.316 0.018 46 / 0.22);
-  --shadow-glow-terracotta: 0 0 30px -5px oklch(0.894 0.132 91.5 / 0.5);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -173,15 +153,6 @@ h6 {
 ::selection {
   background-color: var(--color-brand);
   color: var(--color-ink);
-}
-
-.snap-x-mandatory {
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-}
-
-.snap-center {
-  scroll-snap-align: center;
 }
 
 .scrollbar-hide {
