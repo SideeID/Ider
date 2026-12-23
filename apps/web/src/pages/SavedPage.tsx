@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router'
 import { PageShell } from '@/components/layout/PageShell'
 import { Button } from '@/components/ui/button'
 import { FormError } from '@/components/ui/field'
-import { api, ApiError } from '@/lib/api'
+import { api, errorMessage } from '@/lib/api'
 import { formatKm } from '@/lib/format'
 import { downloadGpx } from '@/lib/gpx'
 
@@ -16,7 +16,7 @@ export function SavedPage() {
   const [routes, setRoutes] = useState<SavedRoute[] | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const load = () => api.listSaved().then(setRoutes, (e) => setError(e instanceof ApiError ? e.message : 'Gagal memuat.'))
+  const load = () => api.listSaved().then(setRoutes, (e) => setError(errorMessage(e)))
   useEffect(() => { void load() }, [])
 
   const remove = async (r: SavedRoute) => {
@@ -25,7 +25,7 @@ export function SavedPage() {
       await api.deleteSaved(r.id)
       setRoutes((rs) => rs?.filter((x) => x.id !== r.id) ?? null)
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Gagal menghapus.')
+      setError(errorMessage(e))
     }
   }
 

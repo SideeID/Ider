@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { FormError } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { api, ApiError } from '@/lib/api'
+import { api, errorMessage } from '@/lib/api'
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789'
 // Byte di atas batas ini dibuang supaya peluang tiap karakter sama.
@@ -99,7 +99,7 @@ function UserCard({ user, isSelf, onUpdated }: { user: AdminUser; isSelf: boolea
       setPassword('')
       setResetOpen(false)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Gagal reset password.')
+      setError(errorMessage(err))
     } finally {
       setBusy(false)
     }
@@ -113,7 +113,7 @@ function UserCard({ user, isSelf, onUpdated }: { user: AdminUser; isSelf: boolea
     try {
       onUpdated(await api.setDisabled(user.id, next))
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Gagal mengubah status.')
+      setError(errorMessage(err))
     } finally {
       setBusy(false)
     }

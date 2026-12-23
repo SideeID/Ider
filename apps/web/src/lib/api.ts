@@ -16,6 +16,8 @@ export class ApiError extends Error {
   }
 }
 
+export const errorMessage = (e: unknown) => (e instanceof ApiError ? e.message : 'Ada yang error. Coba lagi ya.')
+
 export async function request<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
   let res: Response
   try {

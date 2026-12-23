@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { FormError } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { api, ApiError } from '@/lib/api'
+import { api, errorMessage } from '@/lib/api'
 import { preferenceLabel } from '@/lib/format'
 
 function intentRows(intent: Intent): [string, string][] {
@@ -37,7 +37,7 @@ export function IntentBox({ onApply }: { onApply: (intent: Intent) => void }) {
       const res = await api.intent(q)
       setDraft(res)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Ada yang error. Coba lagi ya.')
+      setError(errorMessage(err))
     } finally {
       setBusy(false)
     }

@@ -3,7 +3,7 @@ import { Navigate, useNavigate, useSearchParams } from 'react-router'
 import { PageShell } from '@/components/layout/PageShell'
 import { Button } from '@/components/ui/button'
 import { Field, FormError } from '@/components/ui/field'
-import { api, ApiError } from '@/lib/api'
+import { api, errorMessage } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 
 export function LoginPage() {
@@ -25,7 +25,7 @@ export function LoginPage() {
       setMe(user)
       navigate(user.mustChangePassword ? '/ganti-password' : '/', { replace: true })
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Ada yang error. Coba lagi ya.')
+      setError(errorMessage(err))
     } finally {
       setBusy(false)
     }

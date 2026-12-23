@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { FormError } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { api, ApiError } from '@/lib/api'
+import { api, errorMessage } from '@/lib/api'
 import { downloadGpx } from '@/lib/gpx'
 
 export function SelectedActions({ option, returnOption, kind, bike, defaultName, onRide, compact }: {
@@ -32,7 +32,7 @@ export function SelectedActions({ option, returnOption, kind, bike, defaultName,
       setSaved(true)
       setNaming(false)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Gagal menyimpan. Coba lagi ya.')
+      setError(errorMessage(err))
     } finally {
       setBusy(false)
     }

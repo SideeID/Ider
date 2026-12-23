@@ -4,7 +4,7 @@ import { Navigate, useNavigate } from 'react-router'
 import { PageShell } from '@/components/layout/PageShell'
 import { Button } from '@/components/ui/button'
 import { Field, FormError } from '@/components/ui/field'
-import { api, ApiError } from '@/lib/api'
+import { api, errorMessage } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 
 export function ChangePasswordPage() {
@@ -30,7 +30,7 @@ export function ChangePasswordPage() {
       setMe(await api.changePassword({ oldPassword, newPassword }))
       navigate('/', { replace: true })
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Ada yang error. Coba lagi ya.')
+      setError(errorMessage(err))
     } finally {
       setBusy(false)
     }
