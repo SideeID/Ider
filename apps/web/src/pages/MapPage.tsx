@@ -124,13 +124,14 @@ export function MapPage() {
       setDestinationLabel(null)
     } else pick(p)
   }
+  const clearRoutes = () => {
+    genRef.current++
+    setOptions([])
+    setSavedName(null)
+    setRandomError(null)
+  }
   const changePlanner = (v: PlannerState) => {
-    if (v.mode !== planner.mode || v.bike !== planner.bike) {
-      genRef.current++
-      setOptions([])
-      setSavedName(null)
-      setRandomError(null)
-    }
+    if (v.mode !== planner.mode || v.bike !== planner.bike) clearRoutes()
     if (v.mode !== planner.mode) setPlaceSeed(null)
     setPlanner(v)
   }
@@ -139,12 +140,7 @@ export function MapPage() {
     const mode = intent.destinationQuery ? 'to_destination' : intent.mode
     const bike = intent.bike ?? planner.bike
     const preference = intent.avoidClimbs ? 'easy' : intent.preference
-    if (mode !== planner.mode || bike !== planner.bike) {
-      genRef.current++
-      setOptions([])
-      setSavedName(null)
-      setRandomError(null)
-    }
+    if (mode !== planner.mode || bike !== planner.bike) clearRoutes()
     setPlanner({ mode, bike, distanceKm: intent.distanceKm ?? planner.distanceKm, preference })
     if (intent.destinationQuery) {
       setDestination(null)
